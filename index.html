@@ -294,6 +294,8 @@ body.rm *,body.rm *::before,body.rm *::after{animation:none!important;transition
 .scard{padding:16px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03);display:flex;flex-direction:column;gap:10px}
 .scard h3{margin:0}.scard textarea{width:100%;min-height:80px;box-sizing:border-box}
 .crow{display:flex;align-items:center;gap:10px;font-size:.85rem;color:var(--muted)}.crow input[type=color]{width:44px;height:30px;padding:0;border:1px solid var(--line);background:none}
+.colwho{display:flex;align-items:center;gap:10px;padding:8px 12px;margin-bottom:10px;border:1px solid var(--cy);border-radius:12px;background:rgba(34,214,245,.08)}
+.colwho.hide{display:none}.colwho img{width:28px;height:28px;border-radius:50%}.colwho button{margin-left:auto}
 /* ---- Trading ---- */
 .trsign{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;padding:10px 12px;border:1px dashed var(--line);border-radius:12px}
 .trsign.hide{display:none}
@@ -433,6 +435,7 @@ button.tile{cursor:pointer}
  </div>
 
  <div id="tab-col" class="hide">
+  <div id="colWho" class="colwho hide"></div>
   <div class="ctl"><input id="q" type="search" placeholder="Search cards..."><select id="fOwn"><option value="">Owned + missing</option><option value="own">Owned only</option><option value="miss">Missing only</option></select><select id="sortSel"><option value="odds:asc">Sort: Rarity (rarest first)</option><option value="odds:desc">Sort: Rarity (most common first)</option><option value="recent:desc">Sort: Recently collected (newest)</option><option value="recent:asc">Sort: Recently collected (oldest)</option><option value="name:asc">Sort: Name (A-Z)</option><option value="name:desc">Sort: Name (Z-A)</option><option value="copies:desc">Sort: Copies (most)</option><option value="copies:asc">Sort: Copies (fewest)</option></select></div>
   <div class="tabs" id="vtabs"><button data-v="normal" class="on">Normal</button><button data-v="holo">Holo</button><button data-v="rainbow">Rainbow</button><button data-v="evil">Evil</button><button data-v="bloodlust">Bloodlust</button><button data-v="glitch">Glitch</button><button data-v="all">All owned</button></div>
   <div class="small" id="progress" style="margin-bottom:10px"></div>
@@ -1655,11 +1658,37 @@ function prRender(){
  ${d.self?'<button type="button" data-p="settings">Customize</button><button type="button" data-p="coll">View collection</button>':'<button type="button" data-p="coll">View collection</button><button type="button" data-p="lb">Back to leaderboard</button>'}</div>
  <div class="pstats"><div><b>${lbFmt(s.score)}</b><span>Points</span></div><div><b>${pc}%</b><span>Completion (${lbFmt(s.base)} / ${lbFmt(s.pool)})</span></div><div><b>${lbFmt(s.total)}</b><span>Cards owned</span></div><div><b>${hp}%</b><span>Holo (${lbFmt(s.holo)} / ${lbFmt(s.pool)})</span></div><div><b>${lbFmt(s.packs)}</b><span>Packs opened</span></div></div>`+prCollHTML();
 }
+// Viewing someone else's collection reuses the normal Collection tab. While VIEW is set, the tab's
+// render and card-detail code read a throwaway copy of S that holds their cards, so nothing of mine is changed or saved.
+let VIEW=null,VIEWGO=false;
+function withView(fn){
+ if(!VIEW)return fn();
+ const real=S;S={...real,owned:VIEW.owned,got:{},last:{},gotPack:{}};
+ try{return fn()}finally{S=real}
+}
+{const _rc=renderCol;renderCol=function(){return withView(()=>_rc())};const _sc=showCM;showCM=function(a,b){return withView(()=>_sc(a,b))}}
+function colWhoRender(){
+ const el=$("colWho");
+ if(!VIEW){el.classList.add("hide");el.innerHTML="";return}
+ el.classList.remove("hide");
+ el.innerHTML=`${VIEW.avatar?`<img alt="" src="${esc(VIEW.avatar)}">`:""}<b>${esc(VIEW.name)}'s collection</b><button type="button" data-cw="back">Back to profile</button>`;
+}
+$("colWho").addEventListener("click",e=>{if(e.target.closest("[data-cw]")&&VIEW)prOpen(VIEW.id)});
+{const _tv=tab;tab=function(n){
+ const had=!!VIEW;
+ if(VIEW&&!(n===2&&VIEWGO))VIEW=null;
+ VIEWGO=false;
+ _tv(n);
+ if(n===2||had){colWhoRender();if(n===2||(had&&!VIEW))renderCol()}
+}}
 async function prColl(){
  if(!DCU){PR.collErr="Sign in with Discord to view collections.";prRender();return}
- const id=PR.id;PR.collErr="";PR.coll=null;PR.cv="all";PR.n=120;PR.loading=true;prRender();
- try{const r=await trApi("GET","/players/"+id);if(PR.id===id)PR.coll=r.owned||{}}catch(e){if(PR.id===id)PR.collErr=e.message}
- if(PR.id===id){PR.loading=false;prRender()}
+ const id=PR.id,d=PR.d;PR.collErr="";PR.loading=true;prRender();
+ try{
+  const r=await trApi("GET","/players/"+id);
+  if(PR.id===id){VIEW={id,name:String(r.name||(d&&d.name)||"Player").slice(0,40),avatar:lbAv(d&&d.avatar),owned:trItems(r.owned)};VIEWGO=true;tab(2)}
+ }catch(e){if(PR.id===id)PR.collErr=e.message}
+ PR.loading=false;if(PR.id===id)prRender();
 }
 function prCollHTML(){
  if(PR.collErr)return `<div class="small" style="margin-top:14px">${esc(String(PR.collErr))}</div>`;
