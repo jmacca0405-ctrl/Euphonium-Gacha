@@ -481,7 +481,7 @@ button.tile{cursor:pointer}
    </div>
    <div class="small" style="margin-top:10px">Legendary pity: <span id="pityTxt"></span></div>
    <div class="pity"><i id="pityBar"></i></div>
-   <div class="small" style="margin-top:8px" id="varsTxt">Variants on any card: Holo 10% · Rainbow 4% · Evil 1% · Bloodlust 0.1% · Glitch 0.1% · Void 0.01%</div>
+   <div class="small" style="margin-top:8px" id="varsTxt">Variants on any card: Holo 10% · Rainbow 4% · Evil 1% · Bloodlust 0.5% · Glitch 0.1% · Void 0.01%</div>
   </div>
   <div class="panel"><div class="ptitle" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span>Collection progress</span><select id="pf" class="pf"><option value="any">All cards (any variant)</option><optgroup label="Variant"><option value="normal">Normal</option><option value="holo">Holo</option><option value="rainbow">Rainbow</option><option value="evil">Evil</option><option value="bloodlust">Bloodlust</option><option value="glitch">Glitch</option><option value="void">Void</option></optgroup><optgroup label="Rarity"><option value="C">Common</option><option value="R">Rare</option><option value="SR">Super Rare</option><option value="SSR">Legendary</option></optgroup></select></div><div class="bar"><i id="cbar"></i></div><div class="stats" id="stats"></div></div>
   <div class="tabs hide" id="rtabs"><button id="rAll" class="on">All cards</button><button id="rRare">Rare</button></div>
@@ -584,7 +584,7 @@ const RATES=[["SSR",2],["SR",10],["R",28],["C",60]];
 const NAMES={C:"COMMON",R:"RARE",SR:"SUPER RARE",SSR:"LEGENDARY"};
 const COLORS={C:"var(--C)",R:"var(--R)",SR:"var(--SR)",SSR:"var(--SSR)"};
 let COST=160, HARD_PITY=50;
-const VARS=[["void",0.01],["glitch",0.1],["bloodlust",0.1],["evil",1],["rainbow",4],["holo",10]];
+const VARS=[["void",0.01],["glitch",0.1],["bloodlust",0.5],["evil",1],["rainbow",4],["holo",10]];
 const VNAME={holo:"HOLO",rainbow:"RAINBOW",evil:"EVIL",bloodlust:"BLOODLUST",glitch:"GLITCH",void:"VOID"};
 const VCOL={holo:"#4fd8ff",rainbow:"#ff4fd8",evil:"#e01030",bloodlust:"#ff0a2a",glitch:"#d5d9e0",void:"#9a9ab0"};
 const GCH="█▓▒░#@%$?!/\\[]{}|0123456789ΞЖДЯΩ",GZ=["\u0336","\u0337","\u0335","\u0338"];
@@ -917,7 +917,7 @@ function voidSpotlight(el,x,t0){
  el.dataset.oc=el.style.getPropertyValue("--c");
  T(()=>{
   // opens like a normal pull with the glow of some other rarity
-  sp.style.setProperty("--sc",fc);sp.classList.add("on");
+  el.dataset.vp="1";sp.style.setProperty("--sc",fc);sp.classList.add("on");
   el.style.setProperty("--c",fc);
   el.classList.add("lift");el.dataset.gv=["rainbow","evil","bloodlust"].includes(fk)?fk:"";
   const o0=el.getBoundingClientRect();if(o0.top<0||o0.bottom>innerHeight)$("ov").scrollTop+=o0.top+o0.height/2-innerHeight/2;
@@ -937,7 +937,7 @@ function voidSpotlight(el,x,t0){
    SFX.voidRiser(BUILD/1000);
    voidBuild(BUILD,()=>{
     // climax: white out, then the camera whips back out to reveal the card
-    const fi=el.querySelector(".fl-in");
+    const fi=el.querySelector(".fl-in");el.dataset.vd="1";
     el.dataset.gv="void";el.style.setProperty("--c",VCOL.void);sp.style.setProperty("--sc","#2a1440");
     SFX.voidReveal();
     $("vwhite").style.opacity=1;$("vscene").classList.remove("on");
@@ -974,9 +974,23 @@ function spotlight(el,x,t0){
  T(()=>el.classList.remove("lift"),t0+800+sh+hold+750);
  return 800+sh+hold+800;
 }
-function skipReveal(){RT.forEach(clearTimeout);RT=[];voidStop();$("spot").classList.remove("on");$("ov").classList.remove("lock");
- [...$("reveal").children].forEach(el=>{el.classList.remove("shk","lift");el.style.transform="";if(el.dataset.oc)el.style.setProperty("--c",el.dataset.oc);el.style.transition="";const fi=el.querySelector(".fl-in");if(fi)fi.style.transition="";el.classList.add("on")});
- $("collect").classList.remove("hide");
+function skipReveal(){
+ const kids=[...$("reveal").children];
+ // a void reveal that is already running can't be skipped (until the card is out)
+ if(kids.some(el=>el.dataset.vp&&!el.dataset.vd))return;
+ RT.forEach(clearTimeout);RT=[];voidStop();$("spot").classList.remove("on");$("ov").classList.remove("lock");
+ const voids=[];
+ kids.forEach((el,i)=>{
+  el.classList.remove("shk","lift");el.style.transform="";if(el.dataset.oc)el.style.setProperty("--c",el.dataset.oc);el.style.transition="";
+  const fi=el.querySelector(".fl-in");if(fi)fi.style.transition="";
+  if(pending[i]&&pending[i].v==="void"&&!el.dataset.vd){voids.push([el,pending[i]]);el.classList.remove("on")}
+  else el.classList.add("on");
+ });
+ if(!voids.length){$("collect").classList.remove("hide");return}
+ // skip everything except the void card(s): they still get their full reveal
+ $("ov").classList.add("lock");
+ let t=350;voids.forEach(v=>{t+=spotlight(v[0],v[1],t)});
+ T(()=>{$("collect").classList.remove("hide");$("ov").classList.remove("lock")},t);
 };
 $("reveal").onclick=$("spot").onclick=$("voidfx").onclick=skipReveal;
 $("ov").addEventListener("wheel",e=>{if($("ov").classList.contains("lock"))e.preventDefault()},{passive:false});
