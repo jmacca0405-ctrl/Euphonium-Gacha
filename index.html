@@ -296,6 +296,9 @@ body.rm *,body.rm *::before,body.rm *::after{animation:none!important;transition
 .crow{display:flex;align-items:center;gap:10px;font-size:.85rem;color:var(--muted)}.crow input[type=color]{width:44px;height:30px;padding:0;border:1px solid var(--line);background:none}
 .colwho{display:flex;align-items:center;gap:10px;padding:8px 12px;margin-bottom:10px;border:1px solid var(--cy);border-radius:12px;background:rgba(34,214,245,.08)}
 .colwho.hide{display:none}.colwho img{width:28px;height:28px;border-radius:50%}.colwho button{margin-left:auto}
+.gate{position:fixed;inset:0;z-index:500;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,#16213f,#070b16)}
+.gate.hide{display:none}.gate.wait button{visibility:hidden}
+.gate button{font-size:1.1rem;padding:14px 26px}
 /* ---- Trading ---- */
 .trsign{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;padding:10px 12px;border:1px dashed var(--line);border-radius:12px}
 .trsign.hide{display:none}
@@ -507,7 +510,7 @@ button.tile{cursor:pointer}
  <div id="tab-set" class="hide"><h2 style="margin:0 0 12px">Settings</h2><div id="setBody"></div></div>
  <div id="tab-lb" class="hide">
   <div class="small" style="margin-bottom:10px">Top collectors. Score: 1 point per Common, 3 per Rare, 10 per Super Rare, 30 per Legendary. Each variant counts separately. Players appear once they sign in with Discord and their collection syncs.</div>
-  <div class="tabs" id="lbSub"><button data-by="score" class="on">Score</button><button data-by="unique">Collected</button><button data-by="ssr">Legendary</button><button data-by="packs">Packs opened</button></div>
+  <div class="tabs" id="lbSub"><button data-by="score" class="on">Score</button><button data-by="unique">Collected</button><button data-by="packs">Packs opened</button></div>
   <div id="lbBody" style="margin-top:12px"></div>
   <div class="tbar"><span class="small" id="lbStamp"></span><button type="button" data-act="lbrefresh">Refresh</button></div>
  </div>
@@ -1207,7 +1210,7 @@ function trApply(ds){
  if(S.tradeDone.length>300)S.tradeDone=S.tradeDone.slice(-300);
  if(got.length){
   save();render();if(TR.sub!=="new")trRender();
-  trToast(got.length===1&&got[0].admin?"An admin removed "+trNames(trItems(got[0].remove))+" from your collection.":got.length===1?"Trade complete with "+String(got[0].with||"a player")+": you received "+trNames(trItems(got[0].add))+".":got.length+" trades completed. Check your collection.");
+  trToast(got.length===1&&got[0].admin?(got[0].wipe?"An admin wiped your collection.":"An admin removed "+trNames(trItems(got[0].remove))+" from your collection."):got.length===1?"Trade complete with "+String(got[0].with||"a player")+": you received "+trNames(trItems(got[0].add))+".":got.length+" trades completed. Check your collection.");
  }
  return got.length;
 }
@@ -1576,7 +1579,7 @@ async function lbLoad(){
  lbRender();acctRender();
 }
 function lbRow(r,mine,by){
- const medal=["🥇","🥈","🥉"][r.rank-1],sub=by==="score"?lbFmt(r.unique)+" cards · "+lbFmt(r.ssr)+" legendary":lbFmt(r.score)+" pts";
+ const medal=["🥇","🥈","🥉"][r.rank-1],sub=by==="score"?lbFmt(r.unique)+" cards":lbFmt(r.score)+" pts";
  return `<div class="lbrow${mine?" me":""}" data-pid="${esc(r.id)}"><span class="lbr${medal?" top":""}">${medal||(r.rank?"#"+r.rank:"")}</span><span class="lbn">${r.avatar?`<img alt="" src="${esc(r.avatar)}">`:""}<span><b>${esc(r.name)}${mine?" (you)":""}</b><small>@${esc(r.username)}</small></span></span><span class="lbv">${lbFmt(r[by])}<small>${sub}</small></span></div>`;
 }
 function lbRender(){
@@ -1659,6 +1662,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&acctOpen){acctClose
 addEventListener("resize",()=>{if(acctOpen)acctPlace()});
 {const _da2=dcApply;dcApply=function(){
  _da2();
+ gateSync();
  const b=$("dcBtn");
  if(DCU){b.title="Account menu";b.setAttribute("aria-haspopup","dialog");b.setAttribute("aria-expanded",acctOpen?"true":"false");lbPush()}
  else{b.removeAttribute("aria-haspopup");b.removeAttribute("aria-expanded");acctClose()}
@@ -1672,7 +1676,7 @@ const PR={id:"",d:null,err:""};
 const HEXC=/^#[0-9a-fA-F]{6}$/,okc=v=>HEXC.test(v||"")?v:"";
 function nameStyle(d){const a=okc(d.nc1),b=okc(d.nc2);return a&&b?`background:linear-gradient(90deg,${a},${b});-webkit-background-clip:text;background-clip:text;color:transparent`:a?`color:${a}`:""}
 function bannerStyle(d){const a=okc(d.b1)||"#3a2a44",b=okc(d.b2);return `background:${b?`linear-gradient(135deg,${a},${b})`:a}`}
-function prOpen(id){PR.id=id;PR.d=null;PR.err="";PR.coll=null;PR.collErr="";PR.loading=false;tab(8)}
+function prOpen(id){PR.id=id;PR.d=null;PR.err="";PR.coll=null;PR.collErr="";PR.loading=false;PR.editing=false;tab(8)}
 async function prLoad(){
  const id=PR.id;
  try{const d=await trApi("GET","/profile/"+id);if(PR.id===id){PR.d=d;PR.err=""}}catch(e){if(PR.id===id){PR.d=null;PR.err=e.message}}
@@ -1687,8 +1691,8 @@ function prRender(){
  el.innerHTML=`<div class="pbanner" style="${bannerStyle(d)}">${joined?`<small>Joined ${esc(joined)}</small>`:""}</div>
  <div class="pbar">${av?`<img class="pav" alt="" src="${esc(av)}">`:'<div class="pav"></div>'}<div class="pm"><h2 style="${nameStyle(d)}">${esc(String(d.name))}</h2><p>@${esc(String(d.username))}${d.bio?" · "+esc(String(d.bio)):""}</p></div>
  <div class="prank"><span>${d.rank?"#"+lbFmt(d.rank):"–"}</span><small>RANK</small></div>
- ${d.self?'<button type="button" data-p="settings">Customize</button><button type="button" data-p="coll">View collection</button>':'<button type="button" data-p="coll">View collection</button><button type="button" data-p="lb">Back to leaderboard</button>'}</div>
- <div class="pstats"><div><b>${lbFmt(s.score)}</b><span>Points</span></div><div><b>${pc}%</b><span>Completion (${lbFmt(s.base)} / ${lbFmt(s.pool)})</span></div><div><b>${lbFmt(s.total)}</b><span>Cards owned</span></div><div><b>${hp}%</b><span>Holo (${lbFmt(s.holo)} / ${lbFmt(s.pool)})</span></div><div><b>${lbFmt(s.packs)}</b><span>Packs opened</span></div></div>`+prCollHTML();
+ ${d.self?'<button type="button" data-p="edit">Customize</button><button type="button" data-p="coll">View collection</button>':'<button type="button" data-p="coll">View collection</button><button type="button" data-p="lb">Back to leaderboard</button>'}${dcIsAdmin()?'<button type="button" data-p="wipe" style="color:#ff7a7a">Wipe cards</button>':""}</div>
+ <div class="pstats"><div><b>${lbFmt(s.score)}</b><span>Points</span></div><div><b>${pc}%</b><span>Completion (${lbFmt(s.base)} / ${lbFmt(s.pool)})</span></div><div><b>${lbFmt(s.total)}</b><span>Cards owned</span></div><div><b>${hp}%</b><span>Holo (${lbFmt(s.holo)} / ${lbFmt(s.pool)})</span></div><div><b>${lbFmt(s.packs)}</b><span>Packs opened</span></div></div>`+prEditHTML(d)+prCollHTML();
 }
 // Viewing someone else's collection reuses the normal Collection tab. While VIEW is set, the tab's
 // render and card-detail code read a throwaway copy of S that holds their cards, so nothing of mine is changed or saved.
@@ -1715,22 +1719,48 @@ $("colWho").addEventListener("click",e=>{if(e.target.closest("[data-cw]")&&VIEW)
 }}
 {const _sa=showCM;showCM=function(id,v){
  _sa(id,v);
- if(!VIEW||!dcIsAdmin())return;
- const k=key(id,v),n=VIEW.owned[k]||0,box=cm.querySelector(".cmbox>div:last-child");
+ if(!dcIsAdmin())return;
+ const k=key(id,v),owned=VIEW?VIEW.owned:S.owned,n=owned[k]||0,box=cm.querySelector(".cmbox>div:last-child");
  if(!n||!box)return;
  const d=document.createElement("div");
  d.innerHTML=`<div class="small" style="margin-top:12px">Admin</div><button type="button" data-adm="1">Remove 1 copy</button> <button type="button" data-adm="all" style="color:#ff7a7a">Delete all ${n}</button> <span class="small" id="admMsg"></span>`;
  box.appendChild(d);
  d.onclick=async e=>{
   const b=e.target.closest("[data-adm]");if(!b)return;const all=b.dataset.adm==="all";
-  if(!confirm((all?"Delete ALL "+n+" copies of this card":"Remove 1 copy of this card")+" from "+VIEW.name+"'s collection? This can't be undone."))return;
+  if(!confirm((all?"Delete ALL "+n+" copies of this card":"Remove 1 copy of this card")+" from "+(VIEW?VIEW.name+"'s":"your")+" collection? This can't be undone."))return;
   try{
-   const r=await trApi("POST","/admin/remove",{toId:VIEW.id,key:k,all});
-   if(r.left>0)VIEW.owned[k]=r.left;else delete VIEW.owned[k];
+   if(VIEW){const r=await trApi("POST","/admin/remove",{toId:VIEW.id,key:k,all});if(r.left>0)VIEW.owned[k]=r.left;else delete VIEW.owned[k]}
+   else{const left=all?0:n-1;if(left>0)S.owned[k]=left;else delete S.owned[k];save();render();lbPush()}
    closeCM();renderCol();
   }catch(err){$("admMsg").textContent=err.message||"Couldn't remove that."}
  };
 }}
+function prEditHTML(d){
+ if(!(d.self&&PR.editing))return "";
+ const c=(v,f)=>okc(v)||f;
+ return `<div class="scard" id="peBox" style="margin-top:14px"><h3>Customize profile</h3><label class="small">Bio (max 160)</label><textarea id="pBio" maxlength="160">${esc(String(d.bio||""))}</textarea>
+ <div class="crow"><input type="color" id="pB1" value="${c(d.b1,"#3a2a44")}"> Banner color <input type="color" id="pB2" value="${c(d.b2,c(d.b1,"#3a2a44"))}"> second color</div>
+ <div class="crow"><input type="color" id="pN1" value="${c(d.nc1,"#ffffff")}"> Name color <input type="color" id="pN2" value="${c(d.nc2,c(d.nc1,"#ffffff"))}"> second color</div>
+ <div class="crow"><label><input type="checkbox" id="pGrad"${d.b2&&d.b2!==d.b1?" checked":""}> Banner gradient</label><label><input type="checkbox" id="pNGrad"${d.nc2&&d.nc2!==d.nc1?" checked":""}> Name gradient</label></div>
+ <div><button class="main" type="button" data-p="save">Save</button> <span class="small" id="pMsg"></span></div></div>`;
+}
+const peVals=()=>({bio:$("pBio").value,b1:$("pB1").value,b2:$("pGrad").checked?$("pB2").value:"",nc1:$("pN1").value,nc2:$("pNGrad").checked?$("pN2").value:""});
+function pePrev(){const v=peVals(),bn=document.querySelector("#profBody .pbanner"),hd=document.querySelector("#profBody .pm h2");if(bn)bn.style.cssText=bannerStyle(v)+";";if(hd)hd.style.cssText=nameStyle(v)}
+async function peSave(){
+ const v=peVals();
+ try{await trApi("POST","/profile",v);PR.d={...PR.d,...v};PR.editing=false;prRender()}
+ catch(e){$("pMsg").textContent=e.message||"Couldn't save."}
+}
+$("tab-prof").addEventListener("input",e=>{if(e.target.closest("#peBox"))pePrev()});
+async function prWipe(){
+ const d=PR.d;if(!d||!dcIsAdmin())return;
+ if(!confirm("Wipe ALL cards from "+(d.self?"your":d.name+"'s")+" collection? This can't be undone."))return;
+ try{
+  if(d.self){S.owned={};S.got={};S.last={};S.gotPack={};save();render();await lbPush()}
+  else await trApi("POST","/admin/remove",{toId:PR.id,wipe:true});
+  trToast(d.self?"Your collection was wiped.":"Wiped "+d.name+"'s collection.");prLoad();
+ }catch(e){trToast(e.message||"Couldn't wipe.")}
+}
 async function prColl(){
  if(!DCU){PR.collErr="Sign in with Discord to view collections.";prRender();return}
  const id=PR.id,d=PR.d;PR.collErr="";PR.loading=true;prRender();
@@ -1750,54 +1780,52 @@ function prCollHTML(){
  const tabs=["all","normal","holo","rainbow","evil","bloodlust","glitch"].map(v=>`<button data-pv="${v}"${PR.cv===v?' class="on"':""}>${v==="all"?"All":v==="normal"?"Normal":VNAME[v]}</button>`).join("");
  return `<h3 style="margin:18px 0 8px">Collection (${lbFmt(list.length)})</h3><div class="tabs">${tabs}</div><div class="grid" style="margin-top:12px">${list.slice(0,PR.n).map(x=>cardHTML(x.card,{v:x.v,count:x.count})).join("")||'<div class="small">Nothing here.</div>'}</div>${list.length>PR.n?'<div class="tbar"><button data-pm="1">Show more</button></div>':""}`;
 }
-$("tab-prof").addEventListener("click",e=>{const v=e.target.closest("[data-pv]");if(v){PR.cv=v.dataset.pv;PR.n=120;prRender();return}if(e.target.closest("[data-pm]")){PR.n+=120;prRender();return}const b=e.target.closest("[data-p]");if(!b)return;const p=b.dataset.p;if(p==="settings")tab(10);else if(p==="coll"){if(PR.d&&PR.d.self)tab(2);else prColl()}else if(p==="lb")tab(7)});
+$("tab-prof").addEventListener("click",e=>{const v=e.target.closest("[data-pv]");if(v){PR.cv=v.dataset.pv;PR.n=120;prRender();return}if(e.target.closest("[data-pm]")){PR.n+=120;prRender();return}const b=e.target.closest("[data-p]");if(!b)return;const p=b.dataset.p;if(p==="edit"){PR.editing=!PR.editing;prRender()}else if(p==="save")peSave();else if(p==="wipe")prWipe();else if(p==="coll"){if(PR.d&&PR.d.self)tab(2);else prColl()}else if(p==="lb")tab(7)});
 $("lbBody").addEventListener("click",e=>{const r=e.target.closest("[data-pid]");if(r&&r.dataset.pid)prOpen(r.dataset.pid)});
 {const _tp=tab;tab=function(n){_tp(n);const on=n===8;$("tab-prof").classList.toggle("hide",!on);if(on){if(!PR.id)PR.id=trMe();prRender();prLoad()}}}
 
-const SET={d:null};
 let rmOn=false;try{rmOn=localStorage.getItem("gacha-rm")==="1"}catch(e){}
 document.body.classList.toggle("rm",rmOn);
 function setRender(){
  const el=$("setBody");if(!el)return;
- if(!DCU){el.innerHTML='<div class="trsign"><span>Sign in with Discord to customize your account.</span><button class="main" data-s="signin">Sign in with Discord</button></div>';return}
- const d=SET.d||{},c=(v,f)=>okc(v)||f;
- el.innerHTML=`<div class="sgrid"><div class="scard"><h3>Profile</h3>
- <label class="small">Bio (max 160)</label><textarea id="sBio" maxlength="160">${esc(String(d.bio||""))}</textarea>
- <div class="small">Your name and picture come from Discord.</div>
- <h3>Colors and banner</h3>
- <div class="crow"><input type="color" id="sB1" value="${c(d.b1,"#3a2a44")}"> Banner color <input type="color" id="sB2" value="${c(d.b2,c(d.b1,"#3a2a44"))}"> second color</div>
- <div class="crow"><input type="color" id="sN1" value="${c(d.nc1,"#ffffff")}"> Name color <input type="color" id="sN2" value="${c(d.nc2,c(d.nc1,"#ffffff"))}"> second color</div>
- <div class="crow"><label><input type="checkbox" id="sGrad"${d.b2&&d.b2!==d.b1?" checked":""}> Banner gradient</label><label><input type="checkbox" id="sNGrad"${d.nc2&&d.nc2!==d.nc1?" checked":""}> Name gradient</label></div>
- <div class="pbanner" id="sPrev" style="border-radius:12px;height:70px"></div>
- <div><button class="main" type="button" data-s="save">Save profile</button> <span class="small" id="sMsg"></span></div></div>
- <div class="scard"><h3>Community</h3><label class="crow"><input type="checkbox" id="sHide"${ACCTD.hidden?" checked":""}> Hide me from the leaderboard</label>
- <h3>Sound &amp; motion</h3><label class="crow"><input type="checkbox" id="sSnd"${muted?"":" checked"}> Sound effects</label><label class="crow"><input type="checkbox" id="sRm"${rmOn?" checked":""}> Reduce motion</label></div></div>`;
- setPrev();
+ el.innerHTML=`<div class="sgrid"><div class="scard"><h3>Sound &amp; motion</h3>
+ <label class="crow"><input type="checkbox" id="sSnd"${muted?"":" checked"}> Sound effects</label>
+ <label class="crow"><input type="checkbox" id="sRm"${rmOn?" checked":""}> Reduce motion</label></div>
+ <div class="scard"><h3>Privacy</h3><label class="crow"><input type="checkbox" id="sHide"${ACCTD.hidden?" checked":""}> Hide me from the leaderboard</label>
+ <div class="small">Your profile and trading aren't affected.</div></div>
+ <div class="scard" style="border-color:#ff5a5a"><h3 style="color:#ff7a7a">Delete save data</h3>
+ <div class="small">Permanently deletes your collection, packs, progress, profile and trade offers, on this device and on the server. This can't be undone. Type DELETE to confirm.</div>
+ <input id="sDelTxt" placeholder="DELETE" autocomplete="off">
+ <div><button type="button" id="sDel" data-s="del" disabled style="color:#ff7a7a">Delete everything</button> <span class="small" id="sMsg"></span></div></div></div>`;
 }
-function setVals(){return {bio:$("sBio").value,b1:$("sB1").value,b2:$("sGrad").checked?$("sB2").value:"",nc1:$("sN1").value,nc2:$("sNGrad").checked?$("sN2").value:""}}
-function setPrev(){const v=setVals(),p=$("sPrev");if(p)p.innerHTML=`<div class="pm" style="padding:22px 16px"><b style="font-size:1.3rem;${nameStyle(v)}">${esc(String(DCU.name||DCU.username))}</b></div>`,p.style.cssText+=";"+bannerStyle(v)}
-async function setEnter(){
- setRender();if(!DCU)return;
- try{SET.d=await trApi("GET","/profile/"+trMe())}catch(e){SET.d={}}
- try{lbApplyScore(await trApi("GET","/leaderboard?by=score"))}catch(e){}
- setRender();
+async function setEnter(){setRender();try{lbApplyScore(await trApi("GET","/leaderboard?by=score"));setRender()}catch(e){}}
+async function setDelete(){
+ $("sMsg").textContent="Deleting…";
+ try{await trApi("DELETE","/me/data")}catch(e){$("sMsg").textContent="Couldn't delete: "+(e.message||"try again.");return}
+ save=function(){};
+ try{localStorage.removeItem("gacha-save-v1")}catch(e){}
+ location.reload();
 }
-$("tab-set").addEventListener("click",async e=>{
- const b=e.target.closest("[data-s]");if(!b)return;
- if(b.dataset.s==="signin")dcSignIn();
- else if(b.dataset.s==="save"){
-  try{await trApi("POST","/profile",setVals());$("sMsg").textContent="Saved.";SET.d={...SET.d,...setVals()}}catch(err){$("sMsg").textContent=err.message||"Couldn't save."}
- }
-});
-$("tab-set").addEventListener("input",e=>{if(e.target.closest(".scard"))setPrev()});
+$("tab-set").addEventListener("click",e=>{if(e.target.closest("[data-s=del]"))setDelete()});
+$("tab-set").addEventListener("input",e=>{if(e.target.id==="sDelTxt")$("sDel").disabled=e.target.value.trim()!=="DELETE"});
 $("tab-set").addEventListener("change",e=>{
  const t=e.target;
  if(t.id==="sHide")acctHide(t.checked);
  else if(t.id==="sSnd"){if(muted===t.checked)$("mute").click()}
  else if(t.id==="sRm"){rmOn=t.checked;document.body.classList.toggle("rm",rmOn);try{localStorage.setItem("gacha-rm",rmOn?"1":"0")}catch(err){}}
- else setPrev();
 });
 {const _ts=tab;tab=function(n){_ts(n);const on=n===10;$("tab-set").classList.toggle("hide",!on);if(on)setEnter()}}
+
+// ===== sign-in gate: the site needs a Discord login =====
+const GATE=document.createElement("div");
+GATE.id="gate";GATE.className="gate";
+let hadTok=false;try{hadTok=!!sessionStorage.getItem("gacha-dctoken")}catch(e){}
+if(hadTok)GATE.classList.add("wait"); // checking the saved login: show nothing yet
+GATE.innerHTML='<button type="button" class="main" id="gateBtn">Sign in with Discord</button>';
+document.body.appendChild(GATE);
+$("gateBtn").onclick=()=>dcSignIn();
+function gateSync(){GATE.classList.remove("wait");GATE.classList.toggle("hide",!!DCU)}
+setTimeout(()=>{GATE.classList.remove("wait")},8000);
 
 render();
 </script>
