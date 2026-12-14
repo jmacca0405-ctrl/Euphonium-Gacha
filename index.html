@@ -277,7 +277,9 @@ table.pt td.bar{width:34%}
 #dcBtn img{width:20px;height:20px;border-radius:50%}
 #dcBtn.in{border-color:var(--accent)}
 .adminBadge{font-size:10px;letter-spacing:.08em;font-weight:700;color:var(--accent-fg);background:var(--accent);border-radius:6px;padding:2px 6px}
-body:not(.isadmin) #tPt,body:not(.isadmin) #t4,body:not(.isadmin) #t5,body:not(.isadmin) #dbgBtn,body:not(.isadmin) #dbg{display:none!important}
+body:not(.isadmin) #tPt,body:not(.isadmin) #t5,body:not(.isadmin) #dbgBtn,body:not(.isadmin) #dbg,body:not(.isadmin) .crdel{display:none!important}
+body:not(.isadmin):not(.ismod) #t4{display:none!important}
+.adminBadge.mod{background:var(--mag)}
 
 /* ---- Leaderboard + account menu ---- */
 #dcBtn[aria-expanded=true]{border-color:var(--cy)}
@@ -453,7 +455,7 @@ button.tile{cursor:pointer}
  <div id="tab-pull">
   <div class="panel">
    <div class="hero">
-    <div class="heroL"><div class="eyebrow">PACKS AVAILABLE</div><div class="big"><span id="packN">0</span></div><div class="small" id="packInfo">Next pack in 60s · 5 cards each</div></div><div class="packart"><svg class="eupi" viewBox="0 0 64 64"><use href="#eup"/></svg><div>5 CARDS</div></div><div class="ring" id="ring"><div class="ringin"><div class="small">NEXT PACK</div><b id="ringT">1:00</b></div></div>
+    <div class="heroL"><div class="eyebrow">PACKS AVAILABLE</div><div class="big"><span id="packN">0</span></div><div class="small" id="packInfo">Next pack in 60s · 3 cards each</div></div><div class="packart"><svg class="eupi" viewBox="0 0 64 64"><use href="#eup"/></svg><div>3 CARDS</div></div><div class="ring" id="ring"><div class="ringin"><div class="small">NEXT PACK</div><b id="ringT">1:00</b></div></div>
     <div class="btns" style="margin:0"><button class="main" id="openPack">Open pack</button><button class="main" id="openAll">Open all</button><button id="dbgBtn" class="dbgtab">DEBUG MENU</button></div>
    </div>
   </div>
@@ -635,7 +637,7 @@ function rollRarity(guaranteeSR){
 function chance(x){const r=RATES.find(a=>a[0]===x.card.rarity)[1];const v=x.v==="normal"?100-VARS.reduce((s,a)=>s+a[1],0):VARS.find(a=>a[0]===x.v)[1];return r*v}
 function roll(n,guar){
  const res=[];
- let gotSR=false;S.opened=(S.opened||0)+n/5;const p0=(S.opened||0)-n/5;
+ let gotSR=false;S.opened=(S.opened||0)+n/PACKN;const p0=(S.opened||0)-n/PACKN;
  for(let i=0;i<n;i++){
   const last=guar&&i===n-1&&!gotSR;
   const rar=(window.FORCE&&window.FORCE.rar[i])||rollRarity(last);
@@ -643,7 +645,7 @@ function roll(n,guar){
   S.pity=TOP(rar)?0:S.pity+1;
   const card=pickCard(rar);
   const v=(window.FORCE&&window.FORCE.vars[i])||rollVariant(),k=key(card.id,v);
-  const isNew=!S.owned[k];if(isNew){(S.got=S.got||{})[k]=Date.now();(S.gotPack=S.gotPack||{})[k]=Math.floor(p0+i/5)+1}
+  const isNew=!S.owned[k];if(isNew){(S.got=S.got||{})[k]=Date.now();(S.gotPack=S.gotPack||{})[k]=Math.floor(p0+i/PACKN)+1}
   S.owned[k]=(S.owned[k]||0)+1;(S.last=S.last||{})[k]=Date.now();
   res.push({card,isNew,v});
  }
@@ -792,7 +794,7 @@ $('mute').onclick=()=>{muted=!muted;try{localStorage.setItem('gacha-mute',muted?
 S.packs=S.packs||0;
 if(!S.packT){S.packT=Date.now();S.packs=1}
 let busy=false,pending=[];
-let MAXP=25,PACKMS=60000;
+let MAXP=25,PACKMS=60000;const PACKN=3; // cards per pack
 function accrue(){
  if(S.packs>=MAXP){S.packs=MAXP;S.packT=Date.now();return}
  const n=Math.floor((Date.now()-S.packT)/PACKMS);
@@ -801,7 +803,7 @@ function accrue(){
 function packUI(){
  accrue();
  $("packN").textContent=S.packs+" / "+MAXP;
- $("packInfo").textContent=S.packs>=MAXP?"Packs full! Open some to keep earning.":"Next pack in "+Math.max(0,Math.ceil((PACKMS-(Date.now()-S.packT))/1000))+"s \u00b7 5 cards each";
+ $("packInfo").textContent=S.packs>=MAXP?"Packs full! Open some to keep earning.":"Next pack in "+Math.max(0,Math.ceil((PACKMS-(Date.now()-S.packT))/1000))+"s \u00b7 3 cards each";
  const full=S.packs>=MAXP,left=Math.max(0,Math.ceil((PACKMS-(Date.now()-S.packT))/1000));
  $("ring").style.setProperty("--p",full?100:(PACKMS/1000-left)/(PACKMS/1000)*100);
  $("ringT").textContent=full?"FULL":Math.floor(left/60)+":"+String(left%60).padStart(2,"0");
@@ -811,8 +813,8 @@ function packUI(){
  $("openAll").textContent="Open all ("+S.packs+")";
 }
 setInterval(packUI,1000);
-$("openPack").onclick=()=>{if(busy||S.packs<1)return;S.packs--;roll(5,false)};
-$("openAll").onclick=()=>{if(busy||S.packs<1)return;const n=S.packs;S.packs=0;roll(n*5,false)};
+$("openPack").onclick=()=>{if(busy||S.packs<1)return;S.packs--;roll(PACKN,false)};
+$("openAll").onclick=()=>{if(busy||S.packs<1)return;const n=S.packs;S.packs=0;roll(n*PACKN,false)};
 function openAnim(res){
  busy=true;pending=res;
  const rank=["C","R","SR","SSR","MYTH","EXO"];
@@ -1138,7 +1140,7 @@ $("crMake").onclick=()=>{
  if(!nm){crMsg("Enter a name.");return}
  const c={id:"c_"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:esc(nm),rarity:$("crRar").value,img:crImg};
  if(fl)c.flavor=esc(fl);
- if(DB){SH.set(c.id,c);CARDS.push(c);DB.doc("cards/"+c.id).set(c).catch(()=>{SH.delete(c.id);const i=CARDS.indexOf(c);if(i>=0)CARDS.splice(i,1);crMsg("Couldn't share that card. Make sure you're signed in with Discord as an admin.");render();crList();edFill()})}
+ if(DB){SH.set(c.id,c);CARDS.push(c);DB.doc("cards/"+c.id).set(c).catch(()=>{SH.delete(c.id);const i=CARDS.indexOf(c);if(i>=0)CARDS.splice(i,1);crMsg("Couldn't share that card. Make sure you're signed in with Discord as an admin or mod.");render();crList();edFill()})}
  else{
  (S.custom=S.custom||[]).push(c);CARDS.push(c);
  try{localStorage.setItem("gacha-save-v1",JSON.stringify(S))}catch(err){S.custom.pop();CARDS.pop();crMsg("Couldn't save: browser storage is full. Delete some created cards and try again.");return}
@@ -1220,7 +1222,7 @@ const CARD_API="https://gacha-cards.trovetaleteller.workers.dev/";
 
 // ===== debug menu =====
 $("dbgBtn").onclick=()=>{$("dbg").classList.toggle("hide");$("dbgBtn").classList.toggle("on")};
-$("dbgOpen").onclick=()=>{if(busy)return;const fv=[...document.querySelectorAll("#dbg [data-fv]:checked")].map(x=>x.dataset.fv),fr=[...document.querySelectorAll("#dbg [data-fr]:checked")].map(x=>x.dataset.fr);window.FORCE={vars:fv,rar:fr};roll(5,false)};
+$("dbgOpen").onclick=()=>{if(busy)return;const fv=[...document.querySelectorAll("#dbg [data-fv]:checked")].map(x=>x.dataset.fv),fr=[...document.querySelectorAll("#dbg [data-fr]:checked")].map(x=>x.dataset.fr);window.FORCE={vars:fv,rar:fr};roll(PACKN,false)};
 $("dbgGive").onclick=()=>{S.packs=MAXP;save();packUI()};
 let ciT=0;
 function completeIndex(){const now=Date.now();S.got=S.got||{};S.last=S.last||{};for(const c of CARDS)for(const v of ["normal",...VARS.map(a=>a[0])]){const k=key(c.id,v);if(!S.owned[k]){S.owned[k]=1;S.got[k]=now;S.last[k]=now}}save();render()}
@@ -1289,7 +1291,7 @@ function ptStep(n){
  const s=PTS;
  for(let p=0;p<n;p++){
   s.packs++;
-  for(let i=0;i<5;i++){
+  for(let i=0;i<PACKN;i++){
    const {rar,forced}=ptRoll();
    s.pity=TOP(rar)?0:s.pity+1;
    const card=pickCard(rar),v=rollVariant();
@@ -1347,7 +1349,7 @@ function rollSim(){
  if(busy)return;
  const fv=[...document.querySelectorAll("#tab-pt [data-pfv]:checked")].map(x=>x.dataset.pfv),fr=[...document.querySelectorAll("#tab-pt [data-pfr]:checked")].map(x=>x.dataset.pfr);
  const seen=new Set(Object.keys(S.owned)),res=[];
- for(let i=0;i<5;i++){
+ for(let i=0;i<PACKN;i++){
   const rar=fr[i]||rollRarity(false),card=pickCard(rar),v=fv[i]||rollVariant(),k=key(card.id,v);
   res.push({card,isNew:!seen.has(k),v});seen.add(k);
  }
@@ -1368,12 +1370,16 @@ const ADMIN_USERS=["devious_also","ceeceeninja","skulll326"];
 let DCU=null;
 const dcStore={get(){try{return JSON.parse(localStorage.getItem("gacha-discord")||"null")}catch(e){return null}},set(v){try{v?localStorage.setItem("gacha-discord",JSON.stringify(v)):localStorage.removeItem("gacha-discord")}catch(e){}}};
 function dcIsAdmin(){return !!(DCU&&ADMIN_USERS.includes(String(DCU.username).toLowerCase()))}
+// Mods are chosen by admins and stored on the server; the Create tab is their only extra permission.
+function dcIsMod(){return !!(DCU&&DCU.mod)}
+function dcRole(){trApi("GET","/role").then(r=>{if(DCU){DCU.mod=!!r&&r.role==="mod";dcApply()}}).catch(()=>{})}
 function dcApply(){
  document.body.classList.toggle("isadmin",dcIsAdmin());
+ document.body.classList.toggle("ismod",dcIsMod()&&!dcIsAdmin());
  const b=$("dcBtn");
- if(DCU){b.classList.add("in");b.innerHTML=(DCU.avatar?'<img alt="" src="'+DCU.avatar+'">':"")+'<span></span>'+(dcIsAdmin()?' <span class="adminBadge">ADMIN</span>':"");b.querySelector("span").textContent=DCU.name||DCU.username;b.title="Signed in as "+DCU.username+". Click to sign out."}
+ if(DCU){b.classList.add("in");b.innerHTML=(DCU.avatar?'<img alt="" src="'+DCU.avatar+'">':"")+'<span></span>'+(dcIsAdmin()?' <span class="adminBadge">ADMIN</span>':dcIsMod()?' <span class="adminBadge mod">MOD</span>':"");b.querySelector("span").textContent=DCU.name||DCU.username;b.title="Signed in as "+DCU.username+". Click to sign out."}
  else{b.classList.remove("in");b.textContent="Sign in with Discord";b.title="Sign in with Discord"}
- if(!dcIsAdmin()&&typeof tab==="function"){const hidden=["tab-create","tab-edit","tab-pt"].some(id=>{const e=$(id);return e&&!e.classList.contains("hide")});if(hidden)tab(1)}
+ if(!dcIsAdmin()&&typeof tab==="function"){const hidden=["tab-edit","tab-pt"].concat(dcIsMod()?[]:["tab-create"]).some(id=>{const e=$(id);return e&&!e.classList.contains("hide")});if(hidden)tab(1)}
 }
 async function dcLoad(token){
  const r=await fetch("https://discord.com/api/users/@me",{headers:{Authorization:"Bearer "+token}});
@@ -1392,7 +1398,7 @@ function dcSignIn(){
  nr.insertBefore(b,nr.firstChild);
  b.onclick=()=>{if(DCU){DCU=null;dcStore.set(null);dcApply()}else dcSignIn()};
  const _t=tab;
- tab=function(n){if(!dcIsAdmin()&&(n===4||n===5||n===9))n=1;_t(n)};
+ tab=function(n){if(!dcIsAdmin()&&(n===5||n===9||(n===4&&!dcIsMod())))n=1;_t(n)};
  let token=null;
  if(location.hash.includes("access_token=")){
   const p=new URLSearchParams(location.hash.slice(1));token=p.get("access_token");
@@ -1400,7 +1406,7 @@ function dcSignIn(){
   if(token)try{sessionStorage.setItem("gacha-dctoken",token)}catch(e){}
  }else{try{token=sessionStorage.getItem("gacha-dctoken")}catch(e){}}
  // Admin status always comes from a fresh Discord lookup, never from saved data.
- if(token)dcLoad(token).then(u=>{DCU=u;try{dcApply()}catch(e){console.error(e)}},e=>{if(/ 401$/.test(String(e&&e.message)))try{sessionStorage.removeItem("gacha-dctoken")}catch(x){}DCU=null;try{dcApply()}catch(x){console.error(x)}});
+ if(token)dcLoad(token).then(u=>{DCU=u;try{dcApply()}catch(e){console.error(e)}dcRole()},e=>{if(/ 401$/.test(String(e&&e.message)))try{sessionStorage.removeItem("gacha-dctoken")}catch(x){}DCU=null;try{dcApply()}catch(x){console.error(x)}});
  dcApply();
 })();
 
@@ -1861,7 +1867,7 @@ function acctPlace(){
 function acctRender(){
  if(!acctOpen||!DCU)return;
  const av=lbAv(DCU.avatar);
- ACCT.innerHTML=`<div class="ah">${av?`<img alt="" src="${esc(av)}">`:""}<div class="nm"><b>${esc(String(DCU.name||DCU.username))}${dcIsAdmin()?' <span class="adminBadge">ADMIN</span>':""}</b><small>${S.packs} / ${MAXP} packs</small></div><button type="button" class="gear" data-a="settings" aria-label="Settings">⚙</button></div>`
+ ACCT.innerHTML=`<div class="ah">${av?`<img alt="" src="${esc(av)}">`:""}<div class="nm"><b>${esc(String(DCU.name||DCU.username))}${dcIsAdmin()?' <span class="adminBadge">ADMIN</span>':dcIsMod()?' <span class="adminBadge mod">MOD</span>':""}</b><small>${S.packs} / ${MAXP} packs</small></div><button type="button" class="gear" data-a="settings" aria-label="Settings">⚙</button></div>`
  +`<div class="am"><button type="button" data-a="profile">Profile</button><button type="button" data-a="out" style="color:#ff7a7a">Log out</button></div>`;
 }
 async function acctLoad(){
@@ -1930,9 +1936,9 @@ function prRender(){
  const s=d.stats,pc=s.pool?(s.base/s.pool*100).toFixed(2):"0.00",hp=s.pool?(s.holo/s.pool*100).toFixed(2):"0.00",av=lbAv(d.avatar);
  const joined=d.joined?new Date(d.joined).toLocaleDateString([],{year:"numeric",month:"short",day:"numeric"}):"";
  el.innerHTML=`<div class="pbanner" style="${bannerStyle(d)}">${joined?`<small>Joined ${esc(joined)}</small>`:""}</div>
- <div class="pbar">${av?`<img class="pav" alt="" src="${esc(av)}">`:'<div class="pav"></div>'}<div class="pm"><h2 style="${nameStyle(d)}">${esc(String(d.name))}</h2><p>@${esc(String(d.username))}${d.bio?" · "+esc(String(d.bio)):""}</p></div>
+ <div class="pbar">${av?`<img class="pav" alt="" src="${esc(av)}">`:'<div class="pav"></div>'}<div class="pm"><h2 style="${nameStyle(d)}">${esc(String(d.name))}</h2><p>@${esc(String(d.username))}${d.role==="admin"?' <span class="adminBadge">ADMIN</span>':d.role==="mod"?' <span class="adminBadge mod">MOD</span>':""}${d.bio?" · "+esc(String(d.bio)):""}</p></div>
  <div class="prank"><span>${d.rank?"#"+lbFmt(d.rank):"–"}</span><small>RANK</small></div>
- ${d.self?'<button type="button" data-p="edit">Customize</button><button type="button" data-p="coll">View collection</button>':'<button type="button" data-p="coll">View collection</button><button type="button" data-p="lb">Back to leaderboard</button>'}${dcIsAdmin()?'<button type="button" data-p="wipe" style="color:#ff7a7a">Wipe cards</button>':""}</div>
+ ${d.self?'<button type="button" data-p="edit">Customize</button><button type="button" data-p="coll">View collection</button>':'<button type="button" data-p="coll">View collection</button><button type="button" data-p="lb">Back to leaderboard</button>'}${dcIsAdmin()&&!d.self&&d.role!=="admin"?'<button type="button" data-p="mod">'+(d.role==="mod"?"Remove mod":"Make mod")+'</button>':""}${dcIsAdmin()?'<button type="button" data-p="wipe" style="color:#ff7a7a">Wipe cards</button>':""}</div>
  <div class="pstats"><div><b>${lbFmt(s.score)}</b><span>Points</span></div><div><b>${pc}%</b><span>Completion (${lbFmt(s.base)} / ${lbFmt(s.pool)})</span></div><div><b>${lbFmt(s.total)}</b><span>Cards owned</span></div><div><b>${hp}%</b><span>Holo (${lbFmt(s.holo)} / ${lbFmt(s.pool)})</span></div><div><b>${lbFmt(s.packs)}</b><span>Packs opened</span></div></div>`+prEditHTML(d)+prCollHTML();
 }
 // Viewing someone else's collection reuses the normal Collection tab. While VIEW is set, the tab's
@@ -2002,6 +2008,11 @@ async function prWipe(){
   trToast(d.self?"Your collection was wiped.":"Wiped "+d.name+"'s collection.");prLoad();
  }catch(e){trToast(e.message||"Couldn't wipe.")}
 }
+async function prMod(){
+ const d=PR.d;if(!d||!dcIsAdmin()||d.self)return;
+ const on=d.role!=="mod";
+ try{await trApi("POST","/mod",{id:PR.id,mod:on});trToast(on?d.name+" is now a mod.":d.name+" is no longer a mod.");prLoad()}catch(e){trToast(e.message||"Couldn't change that role.")}
+}
 async function prColl(){
  if(!DCU){PR.collErr="Sign in with Discord to view collections.";prRender();return}
  const id=PR.id,d=PR.d;PR.collErr="";PR.loading=true;prRender();
@@ -2021,7 +2032,7 @@ function prCollHTML(){
  const tabs=["all","normal","holo","rainbow","evil","bloodlust","glitch","void"].map(v=>`<button data-pv="${v}"${PR.cv===v?' class="on"':""}>${v==="all"?"All":v==="normal"?"Normal":VNAME[v]}</button>`).join("");
  return `<h3 style="margin:18px 0 8px">Collection (${lbFmt(list.length)})</h3><div class="tabs">${tabs}</div><div class="grid" style="margin-top:12px">${list.slice(0,PR.n).map(x=>cardHTML(x.card,{v:x.v,count:x.count})).join("")||'<div class="small">Nothing here.</div>'}</div>${list.length>PR.n?'<div class="tbar"><button data-pm="1">Show more</button></div>':""}`;
 }
-$("tab-prof").addEventListener("click",e=>{const v=e.target.closest("[data-pv]");if(v){PR.cv=v.dataset.pv;PR.n=120;prRender();return}if(e.target.closest("[data-pm]")){PR.n+=120;prRender();return}const b=e.target.closest("[data-p]");if(!b)return;const p=b.dataset.p;if(p==="edit"){PR.editing=!PR.editing;prRender()}else if(p==="save")peSave();else if(p==="wipe")prWipe();else if(p==="coll"){if(PR.d&&PR.d.self)tab(2);else prColl()}else if(p==="lb")tab(7)});
+$("tab-prof").addEventListener("click",e=>{const v=e.target.closest("[data-pv]");if(v){PR.cv=v.dataset.pv;PR.n=120;prRender();return}if(e.target.closest("[data-pm]")){PR.n+=120;prRender();return}const b=e.target.closest("[data-p]");if(!b)return;const p=b.dataset.p;if(p==="edit"){PR.editing=!PR.editing;prRender()}else if(p==="save")peSave();else if(p==="wipe")prWipe();else if(p==="mod")prMod();else if(p==="coll"){if(PR.d&&PR.d.self)tab(2);else prColl()}else if(p==="lb")tab(7)});
 $("lbBody").addEventListener("click",e=>{const r=e.target.closest("[data-pid]");if(r&&r.dataset.pid)prOpen(r.dataset.pid)});
 {const _tp=tab;tab=function(n){_tp(n);const on=n===8;$("tab-prof").classList.toggle("hide",!on);if(on){if(!PR.id)PR.id=trMe();prRender();prLoad()}}}
 
