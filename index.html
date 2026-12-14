@@ -62,7 +62,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:60}
 #flash.go{animation:flash .7s ease-out}
 @keyframes flash{0%{opacity:.95}100%{opacity:0}}
-#reveal{width:100%}
+#reveal{width:100%;grid-template-columns:repeat(auto-fit,minmax(120px,160px));justify-content:center}
 .flip{perspective:700px;height:290px;cursor:pointer}
 .fl-in{position:relative;width:100%;height:100%;transition:transform .55s;transform-style:preserve-3d}
 .flip.on .fl-in{transform:rotateY(180deg)}
@@ -793,6 +793,7 @@ $('mute').onclick=()=>{muted=!muted;try{localStorage.setItem('gacha-mute',muted?
 // ===== free packs + opening animation =====
 S.packs=S.packs||0;
 if(!S.packT){S.packT=Date.now();S.packs=1}
+var SAVE={ready:false,p:null,uid:""};
 let busy=false,pending=[];
 let MAXP=25,PACKMS=60000;const PACKN=3; // cards per pack
 function accrue(){
@@ -808,13 +809,15 @@ function packUI(){
  $("ring").style.setProperty("--p",full?100:(PACKMS/1000-left)/(PACKMS/1000)*100);
  $("ringT").textContent=full?"FULL":Math.floor(left/60)+":"+String(left%60).padStart(2,"0");
  $("navPacks").textContent="🎁 "+S.packs+" / "+MAXP;
- $("openPack").disabled=S.packs<1||busy;
- $("openAll").disabled=S.packs<1||busy;
+ const ready=!DCU||(SAVE&&SAVE.ready);
+ $("openPack").disabled=S.packs<1||busy||!ready;
+ $("openAll").disabled=S.packs<1||busy||!ready;
+ if(!ready)$("packInfo").textContent="Syncing your save…";
  $("openAll").textContent="Open all ("+S.packs+")";
 }
 setInterval(packUI,1000);
-$("openPack").onclick=()=>{if(busy||S.packs<1)return;S.packs--;roll(PACKN,false)};
-$("openAll").onclick=()=>{if(busy||S.packs<1)return;const n=S.packs;S.packs=0;roll(n*PACKN,false)};
+$("openPack").onclick=()=>{if(busy||S.packs<1||(DCU&&!(SAVE&&SAVE.ready)))return;S.packs--;roll(PACKN,false)};
+$("openAll").onclick=()=>{if(busy||S.packs<1||(DCU&&!(SAVE&&SAVE.ready)))return;const n=S.packs;S.packs=0;roll(n*PACKN,false)};
 function openAnim(res){
  busy=true;pending=res;
  const rank=["C","R","SR","SSR","MYTH","EXO"];
@@ -1055,6 +1058,7 @@ $("collect").onclick=()=>{RT.forEach(clearTimeout);RT=[];voidStop();$("spot").cl
  $("ov").classList.add("hide");busy=false;
  lastPull=pending;showPull("all");
  render();
+ lbPush();
 };
 function tab(n){
  $("tab-pull").classList.toggle("hide",n!==1);
@@ -1467,15 +1471,48 @@ function trServerOwned(){
  return o;
 }
 // write=false: only receive finished trades (cheap). write=true: also save my collection so others can trade with me.
+// ----- account save: progress lives on the server, keyed by Discord id -----
+const progOf=()=>({pity:S.pity,packs:S.packs,packT:S.packT,opened:S.opened||0,got:S.got||{},last:S.last||{},gotPack:S.gotPack||{},tradeDone:(S.tradeDone||[]).slice(-300)});
+function freshS(){const k={custom:S.custom,edits:S.edits,deleted:S.deleted};S={gems:3200,pity:0,owned:{},packs:1,packT:Date.now(),opened:0,...k}}
+function saveInit(){
+ if(!DCU||!trTok())return Promise.resolve();
+ if(SAVE.p&&SAVE.uid===DCU.id)return SAVE.p;
+ const uid=DCU.id;SAVE.uid=uid;SAVE.ready=false;
+ const p=(async()=>{
+  const r=await trApi("GET","/save");
+  if(S.acct&&S.acct!==uid)freshS();
+  const sv=r.prog&&typeof r.prog==="object"?r.prog:null,srv=r.owned&&typeof r.owned==="object"?trItems(r.owned):null;
+  const linked=S.acct===uid,lo=S.opened||0;
+  let useServer=false;
+  if(sv)useServer=linked?(+sv.t||0)>(S.syncT||0):(+sv.opened||0)>=lo;
+  else if(srv&&!trN(S.owned)&&trN(srv)>0)useServer=true;
+  if(useServer){
+   if(srv)S.owned=srv;
+   if(sv){
+    S.pity=+sv.pity||0;S.packs=+sv.packs||0;S.packT=+sv.packT||Date.now();S.opened=+sv.opened||0;
+    S.got=sv.got&&typeof sv.got==="object"?sv.got:{};S.last=sv.last&&typeof sv.last==="object"?sv.last:{};S.gotPack=sv.gotPack&&typeof sv.gotPack==="object"?sv.gotPack:{};
+    S.tradeDone=Array.isArray(sv.tradeDone)?sv.tradeDone.filter(x=>typeof x==="string"):[];
+    S.syncT=+sv.t||0;
+   }
+   S.tradeDone=[...new Set([...(S.tradeDone||[]),...(Array.isArray(r.inbox)?r.inbox.filter(x=>typeof x==="string"):[])])].slice(-300);
+  }
+  S.acct=uid;TR.sig="";save();
+ })();
+ SAVE.p=p;
+ p.then(()=>{if(SAVE.p===p&&SAVE.uid===uid){SAVE.ready=true;render()}},()=>{if(SAVE.p===p)SAVE.p=null});
+ return p;
+}
 async function trSync(write){
  if(!DCU||!trTok())return;
+ await saveInit();
  const me=await trApi("GET","/me");
  if(!busy&&!TR.pending.length)trApply(me.deltas);
  if(!write)return;
  const owned=trServerOwned(),sig=trSigNow();
  if(sig===TR.sig)return;
- const r=await trApi("POST","/inv",{owned,ack:S.tradeDone||[],stats:lbStats()});
+ const r=await trApi("POST","/inv",{owned,ack:S.tradeDone||[],stats:lbStats(),prog:progOf()});
  TR.sig=sig;
+ if(r&&+r.pt){S.syncT=+r.pt;S.acct=DCU.id;save()}
  if(!busy&&!TR.pending.length)trApply(r.deltas);
 }
 function trCleanOffer(o){
@@ -1771,7 +1808,7 @@ $("tab-trade").addEventListener("keydown",e=>{
 document.addEventListener("click",e=>{if(TR.open&&!e.target.closest("#trCombo")){TR.open=false;trComboRender()}});
 {const _tt=tab;tab=function(n){_tt(n);const on=n===6;$("tab-trade").classList.toggle("hide",!on);$("tTrade").classList.toggle("on",on);if(on)trEnter()}}
 $("tTrade").onclick=()=>tab(6);
-{const _da=dcApply;dcApply=function(){_da();trBadge();trRender();if(DCU)trPoll(true)}}
+{const _da=dcApply;dcApply=function(){_da();trBadge();trRender();if(DCU){saveInit().catch(()=>{});trPoll(true)}}}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)trPoll(true)});
 setInterval(trPoll,15000);
 setInterval(trStampTxt,5000);
@@ -1792,7 +1829,7 @@ function lbStats(){
  return {rar,packs:Math.floor(S.opened||0),base:bs.size,holo:hs.size,pool:CARDS.length};
 }
 const lbScore=st=>st.rar.C*LBW.C+st.rar.R*LBW.R+st.rar.SR*LBW.SR+st.rar.SSR*LBW.SSR+(st.rar.MYTH||0)*LBW.MYTH+(st.rar.EXO||0)*LBW.EXO;
-function trSigNow(){return JSON.stringify(trServerOwned())+"|"+(S.tradeDone||[]).length+"|"+JSON.stringify(lbStats())}
+function trSigNow(){return JSON.stringify(trServerOwned())+"|"+(S.tradeDone||[]).length+"|"+JSON.stringify(lbStats())+"|"+S.pity}
 // Keep the server copy of my collection fresh so the leaderboard stays accurate, even when the Trade tab is closed.
 async function lbPush(){
  if(!DCU||!trTok()||busy||TR.pending.length||TR.syncing)return;
@@ -1890,7 +1927,7 @@ async function acctHide(v){
 function acctSignOut(){
  DCU=null;dcStore.set(null);
  try{sessionStorage.removeItem("gacha-dctoken")}catch(e){}
- TR.sig="";ACCTD={rank:null,hidden:false,total:0,synced:true};LB.me=null;
+ TR.sig="";SAVE.p=null;SAVE.ready=false;SAVE.uid="";ACCTD={rank:null,hidden:false,total:0,synced:true};LB.me=null;
  acctClose();dcApply();
 }
 $("dcBtn").onclick=()=>{if(!DCU){dcSignIn();return}acctOpen?acctClose():acctOpenMenu()};
