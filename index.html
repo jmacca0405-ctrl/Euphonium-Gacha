@@ -247,6 +247,36 @@ table.pt td.bar{width:34%}
 .adminBadge{font-size:10px;letter-spacing:.08em;font-weight:700;color:var(--accent-fg);background:var(--accent);border-radius:6px;padding:2px 6px}
 body:not(.isadmin) #tPt,body:not(.isadmin) #t4,body:not(.isadmin) #t5,body:not(.isadmin) #dbgBtn,body:not(.isadmin) #dbg{display:none!important}
 
+/* ---- Leaderboard + account menu ---- */
+#dcBtn[aria-expanded=true]{border-color:var(--cy)}
+.acct{position:fixed;z-index:70;width:min(310px,calc(100vw - 20px));padding:14px;border:1px solid var(--cy);border-radius:14px;background:#10182b;box-shadow:0 12px 36px rgba(0,0,0,.55)}
+.acct.hide{display:none}
+.acct .ah{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.acct .ah img{width:40px;height:40px;border-radius:50%;flex:none}
+.acct .ah .nm{min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.acct .ah .nm b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acct .ah small{color:var(--muted)}
+.acct .ast{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
+.acct .ast div{padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.03)}
+.acct .ast b{display:block;font-size:1.05rem;font-variant-numeric:tabular-nums}
+.acct .ast span{font-size:.7rem;color:var(--muted)}
+.acct .opt{display:flex;align-items:center;gap:8px;font-size:.85rem;color:var(--muted);cursor:pointer;margin-bottom:12px}
+.acct .opt input{accent-color:var(--cy);width:16px;height:16px;margin:0}
+.acct .am{display:flex;flex-direction:column;gap:6px}
+.acct .am button{text-align:left}
+.lbrow{display:grid;grid-template-columns:42px 1fr auto;align-items:center;gap:6px 10px;padding:8px 12px;margin-bottom:6px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.03)}
+.lbrow.me{border-color:var(--cy);background:rgba(34,214,245,.08)}
+.lbrow .lbr{font-weight:800;text-align:center;font-variant-numeric:tabular-nums;color:var(--muted)}
+.lbrow .lbr.top{font-size:1.25rem}
+.lbrow .lbn{display:flex;align-items:center;gap:8px;min-width:0}
+.lbrow .lbn img{width:28px;height:28px;border-radius:50%;flex:none}
+.lbrow .lbn span{display:flex;flex-direction:column;min-width:0;line-height:1.2}
+.lbrow .lbn b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lbrow .lbn small{color:var(--muted)}
+.lbrow .lbv{text-align:right;font-weight:800;font-size:1.05rem;font-variant-numeric:tabular-nums}
+.lbrow .lbv small{display:block;font-weight:400;font-size:.68rem;color:var(--muted)}
+.lbgap{text-align:center;color:var(--muted);margin:2px 0 8px}
+
 /* ---- Trading ---- */
 .trsign{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;padding:10px 12px;border:1px dashed var(--line);border-radius:12px}
 .trsign.hide{display:none}
@@ -298,7 +328,7 @@ button.tile{cursor:pointer}
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="eg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="64" y2="64"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#ff8f3a"/></linearGradient></defs><symbol id="eup" viewBox="0 0 64 64"><g fill="none" stroke="url(#eg)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="44" r="15"/><circle cx="32" cy="44" r="7" stroke-width="3"/><path d="M17 44C15 36 14 29 14 22"/><path d="M47 44C50 36 50 28 50 20"/></g><g fill="url(#eg)"><path d="M14 22C10 18 6 12 5 6h18c-1 6-5 12-9 16z"/><rect x="27" y="14" width="4" height="14" rx="1.5"/><rect x="33" y="14" width="4" height="14" rx="1.5"/><rect x="39" y="14" width="4" height="14" rx="1.5"/><rect x="26" y="11" width="6" height="3" rx="1.5"/><rect x="32" y="11" width="6" height="3" rx="1.5"/><rect x="38" y="11" width="6" height="3" rx="1.5"/><circle cx="50" cy="15" r="3.5"/></g></symbol></svg>
-<header class="nav"><div class="navin"><div class="brand"><svg class="eupi brandi" viewBox="0 0 64 64"><use href="#eup"/></svg>Euphonium <b>Gacha</b></div><nav class="tabs" id="navtabs"><button id="t1" class="on">Summon</button><button id="t2">Collection</button><button id="t3">Top 10</button><button id="tTrade">Trade</button><button id="t4">Create</button><button id="t5">Edit</button><button id="tPt">Playtest</button></nav><div class="navr"><span class="pill" id="navPacks">🎁 0 / 25</span><button id="mute" aria-label="Toggle sound">🔊</button></div></div></header>
+<header class="nav"><div class="navin"><div class="brand"><svg class="eupi brandi" viewBox="0 0 64 64"><use href="#eup"/></svg>Euphonium <b>Gacha</b></div><nav class="tabs" id="navtabs"><button id="t1" class="on">Summon</button><button id="t2">Collection</button><button id="t3">Top 10</button><button id="tLb">Leaderboard</button><button id="tTrade">Trade</button><button id="t4">Create</button><button id="t5">Edit</button><button id="tPt">Playtest</button></nav><div class="navr"><span class="pill" id="navPacks">🎁 0 / 25</span><button id="mute" aria-label="Toggle sound">🔊</button></div></div></header>
 <main>
  
  
@@ -433,6 +463,12 @@ button.tile{cursor:pointer}
  </div>
 
  
+ <div id="tab-lb" class="hide">
+  <div class="small" style="margin-bottom:10px">Top collectors. Score: 1 point per Common, 3 per Rare, 10 per Super Rare, 30 per Legendary. Each variant counts separately. Players appear once they sign in with Discord and their collection syncs.</div>
+  <div class="tabs" id="lbSub"><button data-by="score" class="on">Score</button><button data-by="unique">Collected</button><button data-by="ssr">Legendary</button><button data-by="packs">Packs opened</button></div>
+  <div id="lbBody" style="margin-top:12px"></div>
+  <div class="tbar"><span class="small" id="lbStamp"></span><button type="button" data-act="lbrefresh">Refresh</button></div>
+ </div>
  <div id="tab-trade" class="hide">
   <div class="panel">
    <div class="ptitle">Trade</div>
@@ -1137,9 +1173,9 @@ async function trSync(write){
  const me=await trApi("GET","/me");
  if(!busy&&!TR.pending.length)trApply(me.deltas);
  if(!write)return;
- const owned=trServerOwned(),sig=JSON.stringify(owned)+"|"+(S.tradeDone||[]).length;
+ const owned=trServerOwned(),sig=trSigNow();
  if(sig===TR.sig)return;
- const r=await trApi("POST","/inv",{owned,ack:S.tradeDone||[]});
+ const r=await trApi("POST","/inv",{owned,ack:S.tradeDone||[],stats:lbStats()});
  TR.sig=sig;
  if(!busy&&!TR.pending.length)trApply(r.deltas);
 }
@@ -1438,6 +1474,145 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)trPoll(tru
 setInterval(trPoll,15000);
 setInterval(trStampTxt,5000);
 trRender();
+
+
+// ===== leaderboard + account menu =====
+const LB={by:"score",rows:[],me:null,total:0,t:0,err:"",loading:false};
+const LBW={C:1,R:3,SR:10,SSR:30};
+let ACCTD={rank:null,hidden:false,total:0,synced:true};
+const lbFmt=n=>(Number.isFinite(+n)?+n:0).toLocaleString();
+const lbAv=a=>/^https:\/\/cdn\.discordapp\.com\/avatars\//.test(a||"")?a:"";
+// What the server needs to rank me: how many distinct cards (and variants) I own of each rarity, and packs opened.
+function lbStats(){
+ const rar={C:0,R:0,SR:0,SSR:0},byId=new Map(CARDS.map(c=>[c.id,c.rarity]));
+ for(const k in S.owned){if(!(S.owned[k]>0))continue;const r=byId.get(k.split(":")[0]);if(r in rar)rar[r]++}
+ return {rar,packs:Math.floor(S.opened||0)};
+}
+const lbScore=st=>st.rar.C*LBW.C+st.rar.R*LBW.R+st.rar.SR*LBW.SR+st.rar.SSR*LBW.SSR;
+function trSigNow(){return JSON.stringify(trServerOwned())+"|"+(S.tradeDone||[]).length+"|"+JSON.stringify(lbStats())}
+// Keep the server copy of my collection fresh so the leaderboard stays accurate, even when the Trade tab is closed.
+async function lbPush(){
+ if(!DCU||!trTok()||busy||TR.pending.length||TR.syncing)return;
+ if(trSigNow()===TR.sig)return;
+ TR.syncing=true;
+ try{await trSync(true)}catch(e){}
+ TR.syncing=false;
+}
+function lbClean(o){
+ o=o&&typeof o==="object"?o:{};
+ return {rank:Number.isInteger(o.rank)?o.rank:0,id:String(o.id||""),name:String(o.name||"player").slice(0,40),username:String(o.username||"").slice(0,40),avatar:lbAv(o.avatar),
+  score:+o.score||0,unique:+o.unique||0,total:+o.total||0,ssr:+o.ssr||0,packs:+o.packs||0};
+}
+function lbApplyScore(r){
+ const m=r&&r.me&&typeof r.me==="object"?r.me:{};
+ ACCTD={rank:Number.isInteger(m.rank)?m.rank:null,hidden:!!m.hidden,total:+(r&&r.total)||0,synced:m.synced!==false};
+}
+async function lbLoad(){
+ if(LB.loading)return;
+ LB.loading=true;
+ try{
+  const by=LB.by,r=await trApi("GET","/leaderboard?by="+encodeURIComponent(by));
+  LB.rows=(Array.isArray(r.rows)?r.rows:[]).map(lbClean);
+  LB.me=r.me&&typeof r.me==="object"?{...lbClean(r.me),hidden:!!r.me.hidden,synced:r.me.synced!==false}:null;
+  LB.total=+r.total||0;LB.t=Date.now();LB.err="";
+  if(by==="score")lbApplyScore(r);
+ }catch(e){LB.err=e.message||"Couldn't load the leaderboard."}
+ LB.loading=false;
+ lbRender();acctRender();
+}
+function lbRow(r,mine,by){
+ const medal=["🥇","🥈","🥉"][r.rank-1],sub=by==="score"?lbFmt(r.unique)+" cards · "+lbFmt(r.ssr)+" legendary":lbFmt(r.score)+" pts";
+ return `<div class="lbrow${mine?" me":""}"><span class="lbr${medal?" top":""}">${medal||(r.rank?"#"+r.rank:"")}</span><span class="lbn">${r.avatar?`<img alt="" src="${esc(r.avatar)}">`:""}<span><b>${esc(r.name)}${mine?" (you)":""}</b><small>@${esc(r.username)}</small></span></span><span class="lbv">${lbFmt(r[by])}<small>${sub}</small></span></div>`;
+}
+function lbRender(){
+ const body=$("lbBody");if(!body)return;
+ document.querySelectorAll("#lbSub button").forEach(b=>b.classList.toggle("on",b.dataset.by===LB.by));
+ const me=trMe(),by=LB.by;let h="";
+ if(!DCU)h+='<div class="trsign"><span>Sign in with Discord to appear on the leaderboard.</span><button class="main" data-act="signin">Sign in with Discord</button></div>';
+ else if(LB.me&&LB.me.hidden)h+='<div class="small" style="margin:10px 0">You\'re hidden from the leaderboard. You can change that in your account menu.</div>';
+ else if(LB.me&&LB.me.synced===false)h+='<div class="small" style="margin:10px 0">Your collection is syncing. You\'ll show up in a moment.</div>';
+ if(LB.err)h+=`<div class="small" style="color:#ff8a8a;margin:10px 0">${esc(String(LB.err))}</div>`;
+ if(LB.rows.length){
+  h+=LB.rows.map(r=>lbRow(r,r.id===me,by)).join("");
+  if(LB.me&&LB.me.rank&&!LB.rows.some(r=>r.id===me))h+='<div class="lbgap">…</div>'+lbRow(LB.me,true,by);
+ }else if(!LB.err)h+=`<div class="small" style="margin:10px 0">${LB.t?"No one is on the board yet.":"Loading…"}</div>`;
+ body.innerHTML=h;
+ $("lbStamp").textContent=LB.t?lbFmt(LB.total)+" players · updated "+new Date(LB.t).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):"";
+}
+function lbEnter(){lbRender();lbPush().then(lbLoad)}
+$("tab-lb").addEventListener("click",e=>{
+ const b=e.target.closest("[data-by],[data-act]");if(!b)return;
+ if(b.dataset.by){LB.by=b.dataset.by;lbRender();lbLoad();return}
+ if(b.dataset.act==="signin")dcSignIn();
+ else if(b.dataset.act==="lbrefresh")lbLoad();
+});
+{const _tl=tab;tab=function(n){_tl(n);const on=n===7;$("tab-lb").classList.toggle("hide",!on);$("tLb").classList.toggle("on",on);if(on)lbEnter()}}
+$("tLb").onclick=()=>tab(7);
+setInterval(()=>{if(!document.hidden&&!$("tab-lb").classList.contains("hide"))lbLoad()},30000);
+setInterval(lbPush,20000);
+
+// ----- account menu (click your name/avatar in the header) -----
+const ACCT=document.createElement("div");
+ACCT.id="acct";ACCT.className="acct hide";ACCT.setAttribute("role","dialog");ACCT.setAttribute("aria-label","Account");
+document.body.appendChild(ACCT);
+let acctOpen=false;
+function acctPlace(){
+ const b=$("dcBtn"),r=b.getBoundingClientRect(),w=ACCT.offsetWidth||310;
+ ACCT.style.top=Math.round(r.bottom+8)+"px";
+ ACCT.style.left=Math.max(10,Math.min(innerWidth-w-10,r.right-w))+"px";
+}
+function acctRender(){
+ if(!acctOpen||!DCU)return;
+ const st=lbStats(),score=lbScore(st),cards=Object.keys(S.owned).filter(k=>S.owned[k]>0).length;
+ const rank=ACCTD.hidden?"Hidden":ACCTD.rank?"#"+lbFmt(ACCTD.rank):"–",av=lbAv(DCU.avatar);
+ ACCT.innerHTML=`<div class="ah">${av?`<img alt="" src="${esc(av)}">`:""}<div class="nm"><b>${esc(String(DCU.name||DCU.username))}${dcIsAdmin()?' <span class="adminBadge">ADMIN</span>':""}</b><small>@${esc(String(DCU.username))}</small></div></div>`
+ +`<div class="ast"><div><b>${rank}</b><span>Leaderboard rank</span></div><div><b>${lbFmt(score)}</b><span>Score</span></div><div><b>${lbFmt(cards)}</b><span>Cards collected</span></div><div><b>${lbFmt(st.packs)}</b><span>Packs opened</span></div></div>`
+ +`<label class="opt"><input type="checkbox" data-a="hide"${ACCTD.hidden?" checked":""}>Hide me from the leaderboard</label>`
+ +`<div class="am"><button type="button" data-a="lb">View leaderboard</button><button type="button" data-a="trade">My trades</button><button type="button" data-a="out">Sign out</button></div>`;
+}
+async function acctLoad(){
+ try{await lbPush();lbApplyScore(await trApi("GET","/leaderboard?by=score"))}catch(e){}
+ acctRender();
+}
+function acctOpenMenu(){
+ acctOpen=true;ACCT.classList.remove("hide");acctRender();acctPlace();
+ $("dcBtn").setAttribute("aria-expanded","true");acctLoad();
+}
+function acctClose(){
+ acctOpen=false;ACCT.classList.add("hide");
+ const b=$("dcBtn");if(b&&b.hasAttribute("aria-expanded"))b.setAttribute("aria-expanded","false");
+}
+async function acctHide(v){
+ const was=ACCTD.hidden;ACCTD.hidden=v;acctRender();
+ try{await trApi("POST","/settings",{hide:v});lbLoad();acctLoad()}
+ catch(e){ACCTD.hidden=was;acctRender();trToast("Couldn't change that setting: "+(e.message||"try again."))}
+}
+function acctSignOut(){
+ DCU=null;dcStore.set(null);
+ try{sessionStorage.removeItem("gacha-dctoken")}catch(e){}
+ TR.sig="";ACCTD={rank:null,hidden:false,total:0,synced:true};LB.me=null;
+ acctClose();dcApply();
+}
+$("dcBtn").onclick=()=>{if(!DCU){dcSignIn();return}acctOpen?acctClose():acctOpenMenu()};
+ACCT.addEventListener("click",e=>{
+ const b=e.target.closest("[data-a]");if(!b||b.type==="checkbox")return;
+ const a=b.dataset.a;
+ if(a==="lb"){acctClose();tab(7)}
+ else if(a==="trade"){acctClose();tab(6)}
+ else if(a==="out")acctSignOut();
+});
+ACCT.addEventListener("change",e=>{if(e.target.dataset&&e.target.dataset.a==="hide")acctHide(e.target.checked)});
+document.addEventListener("click",e=>{if(acctOpen&&!ACCT.contains(e.target)&&!e.target.closest("#dcBtn"))acctClose()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&acctOpen){acctClose();$("dcBtn").focus()}});
+addEventListener("resize",()=>{if(acctOpen)acctPlace()});
+{const _da2=dcApply;dcApply=function(){
+ _da2();
+ const b=$("dcBtn");
+ if(DCU){b.title="Account menu";b.setAttribute("aria-haspopup","dialog");b.setAttribute("aria-expanded",acctOpen?"true":"false");lbPush()}
+ else{b.removeAttribute("aria-haspopup");b.removeAttribute("aria-expanded");acctClose()}
+ lbRender();acctRender();
+}}
+dcApply();
 
 render();
 </script>
