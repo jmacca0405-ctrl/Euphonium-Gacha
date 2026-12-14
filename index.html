@@ -1163,7 +1163,7 @@ function dcSignIn(){
   if(token)try{sessionStorage.setItem("gacha-dctoken",token)}catch(e){}
  }else{try{token=sessionStorage.getItem("gacha-dctoken")}catch(e){}}
  // Admin status always comes from a fresh Discord lookup, never from saved data.
- if(token)dcLoad(token).then(u=>{DCU=u;dcApply()}).catch(()=>{try{sessionStorage.removeItem("gacha-dctoken")}catch(e){}DCU=null;dcApply()});
+ if(token)dcLoad(token).then(u=>{DCU=u;try{dcApply()}catch(e){console.error(e)}},e=>{if(/ 401$/.test(String(e&&e.message)))try{sessionStorage.removeItem("gacha-dctoken")}catch(x){}DCU=null;try{dcApply()}catch(x){console.error(x)}});
  dcApply();
 })();
 
@@ -1663,10 +1663,12 @@ addEventListener("resize",()=>{if(acctOpen)acctPlace()});
 {const _da2=dcApply;dcApply=function(){
  _da2();
  gateSync();
+ try{
  const b=$("dcBtn");
  if(DCU){b.title="Account menu";b.setAttribute("aria-haspopup","dialog");b.setAttribute("aria-expanded",acctOpen?"true":"false");lbPush()}
  else{b.removeAttribute("aria-haspopup");b.removeAttribute("aria-expanded");acctClose()}
  lbRender();acctRender();
+ }catch(e){console.error(e)}
 }}
 dcApply();
 
