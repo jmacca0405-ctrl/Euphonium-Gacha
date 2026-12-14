@@ -283,9 +283,10 @@ body:not(.isadmin) #tPt,body:not(.isadmin) #t4,body:not(.isadmin) #t5,body:not(.
 body.rm *,body.rm *::before,body.rm *::after{animation:none!important;transition:none!important}
 .pbanner{height:150px;border-radius:16px 16px 0 0;position:relative;background:#3a2a44}
 .pbanner small{position:absolute;left:12px;top:10px;padding:2px 8px;border-radius:10px;background:rgba(0,0,0,.45);font-size:.7rem;font-weight:700}
-.pbar{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;padding:0 16px 14px;margin-top:-36px;border:1px solid var(--line);border-top:0;border-radius:0 0 16px 16px;background:rgba(10,18,36,.85)}
-.pbar .pav{width:84px;height:84px;border-radius:18px;border:4px solid #0a1224;background:#10182b;object-fit:cover}
-.pbar .pm{flex:1;min-width:160px}.pbar .pm h2{margin:0;font-size:1.6rem;overflow-wrap:anywhere}.pbar .pm p{margin:4px 0 0;color:var(--muted)}
+.pbar{position:relative;z-index:1;display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap;padding:0 16px 14px;border:1px solid var(--line);border-top:0;border-radius:0 0 16px 16px;background:rgba(10,18,36,.85)}
+.pbar>button,.pbar>.prank{margin-top:12px}
+.pbar .pav{margin-top:-46px;position:relative;z-index:2;width:84px;height:84px;border-radius:18px;border:4px solid #0a1224;background:#10182b;object-fit:cover}
+.pbar .pm{flex:1;min-width:160px;padding-top:10px}.pbar .pm h2{margin:0;font-size:1.6rem;overflow-wrap:anywhere}.pbar .pm p{margin:4px 0 0;color:var(--muted)}
 .prank{padding:6px 10px;border:1px solid var(--line);border-radius:10px;text-align:center;font-weight:800}.prank small{display:block;font-size:.6rem;color:var(--muted);letter-spacing:.08em}
 .pstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:14px}
 .pstats div{padding:12px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.03)}.pstats b{display:block;font-size:1.3rem}.pstats span{font-size:.75rem;color:var(--muted)}
@@ -1636,7 +1637,7 @@ const PR={id:"",d:null,err:""};
 const HEXC=/^#[0-9a-fA-F]{6}$/,okc=v=>HEXC.test(v||"")?v:"";
 function nameStyle(d){const a=okc(d.nc1),b=okc(d.nc2);return a&&b?`background:linear-gradient(90deg,${a},${b});-webkit-background-clip:text;background-clip:text;color:transparent`:a?`color:${a}`:""}
 function bannerStyle(d){const a=okc(d.b1)||"#3a2a44",b=okc(d.b2);return `background:${b?`linear-gradient(135deg,${a},${b})`:a}`}
-function prOpen(id){PR.id=id;PR.d=null;PR.err="";tab(8)}
+function prOpen(id){PR.id=id;PR.d=null;PR.err="";PR.coll=null;PR.collErr="";PR.loading=false;tab(8)}
 async function prLoad(){
  const id=PR.id;
  try{const d=await trApi("GET","/profile/"+id);if(PR.id===id){PR.d=d;PR.err=""}}catch(e){if(PR.id===id){PR.d=null;PR.err=e.message}}
@@ -1651,10 +1652,26 @@ function prRender(){
  el.innerHTML=`<div class="pbanner" style="${bannerStyle(d)}">${joined?`<small>Joined ${esc(joined)}</small>`:""}</div>
  <div class="pbar">${av?`<img class="pav" alt="" src="${esc(av)}">`:'<div class="pav"></div>'}<div class="pm"><h2 style="${nameStyle(d)}">${esc(String(d.name))}</h2><p>@${esc(String(d.username))}${d.bio?" · "+esc(String(d.bio)):""}</p></div>
  <div class="prank"><span>${d.rank?"#"+lbFmt(d.rank):"–"}</span><small>RANK</small></div>
- ${d.self?'<button type="button" data-p="settings">Customize</button><button type="button" data-p="coll">View collection</button>':'<button type="button" data-p="lb">Back to leaderboard</button>'}</div>
- <div class="pstats"><div><b>${lbFmt(s.score)}</b><span>Points</span></div><div><b>${pc}%</b><span>Completion (${lbFmt(s.base)} / ${lbFmt(s.pool)})</span></div><div><b>${lbFmt(s.total)}</b><span>Cards owned</span></div><div><b>${hp}%</b><span>Holo (${lbFmt(s.holo)} / ${lbFmt(s.pool)})</span></div><div><b>${lbFmt(s.packs)}</b><span>Packs opened</span></div></div>`;
+ ${d.self?'<button type="button" data-p="settings">Customize</button><button type="button" data-p="coll">View collection</button>':'<button type="button" data-p="coll">View collection</button><button type="button" data-p="lb">Back to leaderboard</button>'}</div>
+ <div class="pstats"><div><b>${lbFmt(s.score)}</b><span>Points</span></div><div><b>${pc}%</b><span>Completion (${lbFmt(s.base)} / ${lbFmt(s.pool)})</span></div><div><b>${lbFmt(s.total)}</b><span>Cards owned</span></div><div><b>${hp}%</b><span>Holo (${lbFmt(s.holo)} / ${lbFmt(s.pool)})</span></div><div><b>${lbFmt(s.packs)}</b><span>Packs opened</span></div></div>`+prCollHTML();
 }
-$("tab-prof").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(!b)return;const p=b.dataset.p;if(p==="settings")tab(10);else if(p==="coll")tab(2);else if(p==="lb")tab(7)});
+async function prColl(){
+ if(!DCU){PR.collErr="Sign in with Discord to view collections.";prRender();return}
+ const id=PR.id;PR.collErr="";PR.coll=null;PR.cv="all";PR.n=120;PR.loading=true;prRender();
+ try{const r=await trApi("GET","/players/"+id);if(PR.id===id)PR.coll=r.owned||{}}catch(e){if(PR.id===id)PR.collErr=e.message}
+ if(PR.id===id){PR.loading=false;prRender()}
+}
+function prCollHTML(){
+ if(PR.collErr)return `<div class="small" style="margin-top:14px">${esc(String(PR.collErr))}</div>`;
+ if(PR.loading)return '<div class="small" style="margin-top:14px">Loading collection…</div>';
+ if(!PR.coll)return "";
+ const list=[];
+ for(const k in PR.coll){const [id,v="normal"]=k.split(":");if(PR.cv!=="all"&&v!==PR.cv)continue;const card=CARDS.find(c=>c.id===id);if(card)list.push({card,v,count:PR.coll[k]})}
+ list.sort((a,b)=>(TORD[a.card.rarity]-TORD[b.card.rarity])||String(a.card.name).localeCompare(String(b.card.name)));
+ const tabs=["all","normal","holo","rainbow","evil","bloodlust","glitch"].map(v=>`<button data-pv="${v}"${PR.cv===v?' class="on"':""}>${v==="all"?"All":v==="normal"?"Normal":VNAME[v]}</button>`).join("");
+ return `<h3 style="margin:18px 0 8px">Collection (${lbFmt(list.length)})</h3><div class="tabs">${tabs}</div><div class="grid" style="margin-top:12px">${list.slice(0,PR.n).map(x=>cardHTML(x.card,{v:x.v,count:x.count})).join("")||'<div class="small">Nothing here.</div>'}</div>${list.length>PR.n?'<div class="tbar"><button data-pm="1">Show more</button></div>':""}`;
+}
+$("tab-prof").addEventListener("click",e=>{const v=e.target.closest("[data-pv]");if(v){PR.cv=v.dataset.pv;PR.n=120;prRender();return}if(e.target.closest("[data-pm]")){PR.n+=120;prRender();return}const b=e.target.closest("[data-p]");if(!b)return;const p=b.dataset.p;if(p==="settings")tab(10);else if(p==="coll"){if(PR.d&&PR.d.self)tab(2);else prColl()}else if(p==="lb")tab(7)});
 $("lbBody").addEventListener("click",e=>{const r=e.target.closest("[data-pid]");if(r&&r.dataset.pid)prOpen(r.dataset.pid)});
 {const _tp=tab;tab=function(n){_tp(n);const on=n===8;$("tab-prof").classList.toggle("hide",!on);if(on){if(!PR.id)PR.id=trMe();prRender();prLoad()}}}
 
