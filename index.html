@@ -301,6 +301,7 @@ body.rm *,body.rm *::before,body.rm *::after{animation:none!important;transition
 .gate button{font-size:1.1rem;padding:14px 26px}
 .trf{margin:8px 0}.trf summary{cursor:pointer;color:var(--muted);font-size:.85rem}
 .trfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px 14px;margin-top:8px}.trfg .trchk{margin:0 0 6px}
+.trsort{width:100%;margin:2px 0 8px}
 /* ---- Trading ---- */
 .trsign{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;padding:10px 12px;border:1px dashed var(--line);border-radius:12px}
 .trsign.hide{display:none}
@@ -1322,8 +1323,8 @@ function trNewShell(){
   <div class="combo" id="trCombo"><input type="text" id="trWho" role="combobox" aria-expanded="false" aria-controls="trList" aria-autocomplete="list" placeholder="Search players" autocomplete="off" maxlength="40"><button type="button" class="combo-btn" data-act="combo" aria-label="Show all players" tabindex="-1">▾</button><ul class="combo-list hide" id="trList" role="listbox"></ul></div></div>
  <div id="trChip" class="hide"></div>
  <div id="trRest" class="hide"><div class="trcols" style="margin-top:12px">
-  <div><div class="ptitle">You give</div><div class="tiles" id="trSelG"></div><label for="trQG">Pick from your cards</label><input type="text" id="trQG" placeholder="Search your cards" autocomplete="off">${trFiltHTML("g")}<div class="pick" id="trPickG"></div></div>
-  <div><div class="ptitle" id="trWantTitle">You want</div><div class="tiles" id="trSelW"></div><label for="trQW">Find a card</label><input type="text" id="trQW" placeholder="Search their cards" autocomplete="off">${trFiltHTML("w")}<div class="pick" id="trPickW"></div><div class="small" id="trWantNote" style="margin-top:6px"></div></div>
+  <div><div class="ptitle">You give</div><div class="tiles" id="trSelG"></div><label for="trQG">Pick from your cards</label><input type="text" id="trQG" placeholder="Search your cards" autocomplete="off">${trFiltHTML("g")}${trSortHTML("g")}<div class="pick" id="trPickG"></div></div>
+  <div><div class="ptitle" id="trWantTitle">You want</div><div class="tiles" id="trSelW"></div><label for="trQW">Find a card</label><input type="text" id="trQW" placeholder="Search their cards" autocomplete="off">${trFiltHTML("w")}${trSortHTML("w")}<div class="pick" id="trPickW"></div><div class="small" id="trWantNote" style="margin-top:6px"></div></div>
  </div>
  <div class="btns"><button class="main" data-act="post" id="trPost">Send offer</button></div></div></div>`;
  $("trWho").value=TR.whoQ;$("trQG").value=TR.qg;$("trQW").value=TR.qw;trFSync();
@@ -1384,7 +1385,8 @@ function trNewLists(){
  const sel=(m,act)=>Object.keys(m).map(k=>trTile(k,m[k],{tag:"button",attrs:` type="button" data-act="${act}" data-k="${k}" title="Click to remove one"`})).join("")||'<span class="small">Nothing picked yet.</span>';
  $("trSelG").innerHTML=sel(g,"ungive");$("trSelW").innerHTML=sel(w,"unwant");
  const nm=c=>unesc(c.name).toLowerCase();
- const mine=Object.keys(S.owned).filter(k=>TKEY.test(k)&&(S.owned[k]||0)-(g[k]||0)>0).map(k=>({k,c:CARDS.find(x=>x.id===k.split(":")[0])})).filter(x=>x.c&&(!qg||nm(x.c).includes(qg))&&trPass(TR.fg,x.k,x.c,S.owned[x.k]||0)).sort((a,b)=>TORD[a.c.rarity]-TORD[b.c.rarity]||a.c.name.localeCompare(b.c.name)||a.k.localeCompare(b.k));
+ const mine=Object.keys(S.owned).filter(k=>TKEY.test(k)&&(S.owned[k]||0)-(g[k]||0)>0).map(k=>({k,c:CARDS.find(x=>x.id===k.split(":")[0])})).filter(x=>x.c&&(!qg||nm(x.c).includes(qg))&&trPass(TR.fg,x.k,x.c,S.owned[x.k]||0));
+ trSortList(mine,TR.sg,k=>S.owned[k]||0);
  $("trPickG").innerHTML=mine.length?mine.slice(0,CAP).map(x=>trPick(x.k,"give",S.owned[x.k]-(g[x.k]||0))).join("")+(mine.length>CAP?'<div class="small" style="grid-column:1/-1">Showing the first '+CAP+'. Search to narrow it down.</div>':""):'<div class="small" style="grid-column:1/-1">'+(Object.keys(S.owned).length?"No cards match.":"Open some packs first.")+'</div>';
  $("trWantTitle").textContent=t?"You want from "+t.name:"You want";
  $("trWantNote").textContent=t?"You can only ask for cards "+t.name+" had the last time they opened the Trade tab.":"";
@@ -1392,7 +1394,8 @@ function trNewLists(){
  if(!t){pw.innerHTML="";return}
  if(TR.theirErr){pw.innerHTML=msg(TR.theirErr);return}
  if(!TR.theirOwned){pw.innerHTML=msg("Loading "+t.name+"’s cards…");return}
- const theirs=Object.keys(TR.theirOwned).filter(k=>TKEY.test(k)&&TR.theirOwned[k]-(w[k]||0)>0).map(k=>({k,c:CARDS.find(x=>x.id===k.split(":")[0])})).filter(x=>x.c&&(!qw||nm(x.c).includes(qw))&&trPass(TR.fw,x.k,x.c,TR.theirOwned[x.k]||0)).sort((a,b)=>TORD[a.c.rarity]-TORD[b.c.rarity]||a.c.name.localeCompare(b.c.name)||a.k.localeCompare(b.k));
+ const theirs=Object.keys(TR.theirOwned).filter(k=>TKEY.test(k)&&TR.theirOwned[k]-(w[k]||0)>0).map(k=>({k,c:CARDS.find(x=>x.id===k.split(":")[0])})).filter(x=>x.c&&(!qw||nm(x.c).includes(qw))&&trPass(TR.fw,x.k,x.c,TR.theirOwned[x.k]||0));
+ trSortList(theirs,TR.sw,k=>TR.theirOwned[k]||0);
  pw.innerHTML=theirs.length?theirs.slice(0,CAP).map(x=>trPick(x.k,"want",TR.theirOwned[x.k]-(w[x.k]||0))).join("")+(theirs.length>CAP?'<div class="small" style="grid-column:1/-1">Showing the first '+CAP+'. Search to narrow it down.</div>':""):msg(Object.keys(TR.theirOwned).length?"No cards match.":t.name+" has no cards to trade yet.");
 }
 function trAdd(side,k){
@@ -1868,6 +1871,25 @@ $("tab-trade").addEventListener("change",e=>{
  const f=t.dataset.f==="g"?TR.fg:TR.fw,g=t.dataset.fg,k=t.dataset.fk;
  if(g==="o")f[k]=t.checked;else f[g][k]=t.checked;
  trFSync();trNewLists();
+});
+
+
+// ===== trade sorting (same options as the Collection tab, minus "recently collected") =====
+TR.sg="odds:asc";TR.sw="odds:asc";
+const TRSORTS=[["odds:asc","Rarity (rarest first)"],["odds:desc","Rarity (most common first)"],["name:asc","Name (A-Z)"],["name:desc","Name (Z-A)"],["copies:desc","Copies (most)"],["copies:asc","Copies (fewest)"]];
+function trSortHTML(s){
+ const cur=s==="g"?TR.sg:TR.sw;
+ return `<select class="trsort" data-sort="${s}" aria-label="Sort cards">${TRSORTS.map(o=>`<option value="${o[0]}"${o[0]===cur?" selected":""}>Sort: ${o[1]}</option>`).join("")}</select>`;
+}
+function trSortList(list,s,cnt){
+ const [f,dir]=s.split(":"),sg=dir==="asc"?1:-1;
+ const val=x=>f==="name"?x.c.name.toLowerCase():f==="copies"?cnt(x.k):chance({card:x.c,v:x.k.split(":")[1]||"normal"});
+ return list.sort((a,b)=>{const va=val(a),vb=val(b),c=typeof va==="string"?va.localeCompare(vb):va-vb;return c*sg||a.c.name.localeCompare(b.c.name)||a.k.localeCompare(b.k)});
+}
+$("tab-trade").addEventListener("change",e=>{
+ const t=e.target;if(!t.dataset||!t.dataset.sort)return;
+ if(t.dataset.sort==="g")TR.sg=t.value;else TR.sw=t.value;
+ trNewLists();
 });
 
 render();
