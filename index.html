@@ -130,6 +130,8 @@ button:disabled{opacity:.45;cursor:not-allowed}
 #voidfx{position:fixed;inset:0;z-index:90;background:#000;display:none;touch-action:none}
 #voidfx.on{display:block}
 #voidfx.fade{opacity:0;transition:opacity .95s ease-out}
+#vtxt{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2}
+#vtxt .vl{position:absolute;max-width:90vw;text-align:center;font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;letter-spacing:.14em;color:#ececf4;text-shadow:2px 0 #ff3050,-2px 0 #30e0ff,0 0 14px #fff,0 0 30px #8a8aa8;will-change:transform,opacity}
 #vscene{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 50%,#1b0e2c 0,#000 72%);overflow:hidden}
 #vscene.on{display:flex}
 #vpk{will-change:transform;transform-origin:50% 50%}
@@ -481,7 +483,7 @@ button.tile{cursor:pointer}
    </div>
    <div class="small" style="margin-top:10px">Legendary pity: <span id="pityTxt"></span></div>
    <div class="pity"><i id="pityBar"></i></div>
-   <div class="small" style="margin-top:8px" id="varsTxt">Variants on any card: Holo 10% · Rainbow 4% · Evil 1% · Bloodlust 0.5% · Glitch 0.1% · Void 0.01%</div>
+   <div class="small" style="margin-top:8px" id="varsTxt">Variants on any card: Holo 10% · Rainbow 4% · Evil 1% · Bloodlust 0.1% · Glitch 0.01% · Void 0.001%</div>
   </div>
   <div class="panel"><div class="ptitle" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span>Collection progress</span><select id="pf" class="pf"><option value="any">All cards (any variant)</option><optgroup label="Variant"><option value="normal">Normal</option><option value="holo">Holo</option><option value="rainbow">Rainbow</option><option value="evil">Evil</option><option value="bloodlust">Bloodlust</option><option value="glitch">Glitch</option><option value="void">Void</option></optgroup><optgroup label="Rarity"><option value="C">Common</option><option value="R">Rare</option><option value="SR">Super Rare</option><option value="SSR">Legendary</option></optgroup></select></div><div class="bar"><i id="cbar"></i></div><div class="stats" id="stats"></div></div>
   <div class="tabs hide" id="rtabs"><button id="rAll" class="on">All cards</button><button id="rRare">Rare</button></div>
@@ -560,7 +562,7 @@ button.tile{cursor:pointer}
 </main>
 
 <div id="gstatic"></div>
-<div id="voidfx"><canvas></canvas><div id="vscene"><div id="vpk"></div></div><div id="vwhite"></div></div>
+<div id="voidfx"><canvas></canvas><div id="vtxt"></div><div id="vscene"><div id="vpk"></div></div><div id="vwhite"></div></div>
 <div id="ov" class="ov hide"><div id="flash"></div><div id="spot"></div><div class="ovin">
  <div id="packwrap"><div id="pack" class="pack"><svg class="eupi" viewBox="0 0 64 64"><use href="#eup"/></svg><div class="pl">TAP TO OPEN</div></div></div>
  <button class="main hide" id="collect">Collect</button>
@@ -584,7 +586,7 @@ const RATES=[["SSR",2],["SR",10],["R",28],["C",60]];
 const NAMES={C:"COMMON",R:"RARE",SR:"SUPER RARE",SSR:"LEGENDARY"};
 const COLORS={C:"var(--C)",R:"var(--R)",SR:"var(--SR)",SSR:"var(--SSR)"};
 let COST=160, HARD_PITY=50;
-const VARS=[["void",0.01],["glitch",0.1],["bloodlust",0.5],["evil",1],["rainbow",4],["holo",10]];
+const VARS=[["void",0.001],["glitch",0.01],["bloodlust",0.1],["evil",1],["rainbow",4],["holo",10]];
 const VNAME={holo:"HOLO",rainbow:"RAINBOW",evil:"EVIL",bloodlust:"BLOODLUST",glitch:"GLITCH",void:"VOID"};
 const VCOL={holo:"#4fd8ff",rainbow:"#ff4fd8",evil:"#e01030",bloodlust:"#ff0a2a",glitch:"#d5d9e0",void:"#9a9ab0"};
 const GCH="█▓▒░#@%$?!/\\[]{}|0123456789ΞЖДЯΩ",GZ=["\u0336","\u0337","\u0335","\u0338"];
@@ -712,6 +714,14 @@ function dnoise(t0,d,vol){
  s.buffer=b;w.curve=dcurve();g.gain.value=vol*.3;
  s.connect(w);w.connect(g);g.connect(a.destination);s.start(a.currentTime+t0);
 }
+function vpad(f,t0,d,vol,fc){
+ if(muted)return;const a=ac();if(!a)return;
+ const t=a.currentTime+t0,g=a.createGain(),lp=a.createBiquadFilter();
+ lp.type='lowpass';lp.Q.value=2;lp.frequency.setValueAtTime(fc*.35,t);lp.frequency.exponentialRampToValueAtTime(fc,t+d*.8);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+d*.55);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+ lp.connect(g);g.connect(a.destination);
+ [-9,0,9].forEach(c=>{const o=a.createOscillator();o.type='sawtooth';o.frequency.value=f;o.detune.value=c;o.connect(lp);o.start(t);o.stop(t+d+.05)});
+}
 const SFX={
  click(){tone(660,0,.07,'triangle',.1,880)},
  tab(){tone(520,0,.06,'triangle',.1);tone(780,.05,.08,'triangle',.1)},
@@ -726,7 +736,14 @@ const SFX={
  blood(){[0,.4].forEach(t=>{tone(60,t,.18,'sine',.35,40);tone(60,t+.18,.2,'sine',.25,40)});tone(98,0,1.4,'sawtooth',.1,49);tone(104,0,1.4,'sawtooth',.08,52);noise(0,.8,.15,300)},
  glitch(){dtone(70,0,1.3,.3);dtone(520,.05,.9,.18);dnoise(0,1.1,.35);for(let i=0;i<8;i++){const t=.1+i*.11+Math.random()*.04;dnoise(t,.05,.4);dtone(100+Math.random()*1500,t,.14,.2)}},
  voidSwitch(){dtone(60,0,.5,.3);dnoise(0,.35,.3);tone(1400,0,.3,'sawtooth',.05,80)},
- voidDrone(d){tone(38,0,d,'sine',.3,30);tone(41,0,d,'sawtooth',.05,33);for(let i=0;i<Math.floor(d*9);i++){const t=Math.random()*d;dnoise(t,.04+Math.random()*.08,.22);if(Math.random()<.5)dtone(80+Math.random()*2200,t,.06+Math.random()*.1,.16)}tone(300,d*.55,d*.45,'sine',.09,2600)},
+ voidDrone(d){
+  // deep and grand: sub drone, slow dark choir-like pads, heavy booms. no chiptune.
+  tone(36,0,d,'sine',.45,30);tone(54,0,d,'sine',.22,45);noise(0,d*.9,.12,180);
+  [[73.4,.05],[110,.04],[116.5,.035],[146.8,.03],[174.6,.025],[220,.02]].forEach((a,i)=>vpad(a[0],i*.12,d+.4,a[1],1400));
+  [0,.95,1.8,2.45,2.9].forEach(t=>{if(t<d-.2){const k=t/d;tone(46,t,1.1,'sine',.35+.3*k,26);noise(t,.8,.18+.2*k,110)}});
+  [[.5,587],[1.3,622],[2.1,466]].forEach(a=>{if(a[0]<d)tone(a[1],a[0],2.2,'sine',.035)});
+ },
+ voidStab(){tone(65,0,1,'sine',.4,34);noise(0,.5,.18,200);vpad(110,0,1.4,.05,900)},
  voidRiser(d){tone(60,0,d,'sawtooth',.1,1500);tone(120,0,d,'sine',.12,3000);tone(35,0,d,'sine',.3,70);for(let i=0;i<9;i++)noise(d*i/9,.5,.04+i*.03,300+i*350);let t=0,gap=.75;while(t<d-.2){tone(50,t,.16,'sine',.35,32);tone(50,t+.16,.18,'sine',.22,32);t+=gap;gap=Math.max(.2,gap*.82)}},
  voidReveal(){tone(32,0,3,'sine',.7,16);tone(60,0,2.4,'sine',.45,28);tone(110,0,2.4,'sawtooth',.13,45);tone(117,0,2.4,'sawtooth',.1,48);noise(0,1.6,.5,1200);noise(0,2.6,.3,6000);noise(.05,.7,.4,300);dnoise(0,.45,.45);[622,740,932,1245,1480,1865].forEach((f,i)=>{tone(f,.05+i*.05,2.2,'sine',.07);tone(f*.5,.05+i*.05,2.6,'triangle',.05)});tone(2800,.02,2.6,'sine',.05,1400);for(let i=0;i<6;i++)dnoise(.5+i*.18,.06,.2)},
  voidHit(){tone(45,0,1.6,'sine',.5,28);tone(110,.02,1.4,'sawtooth',.12,40);noise(0,.9,.3,3000);dnoise(0,.3,.3);tone(2400,0,1.2,'sine',.08,1800)},
@@ -829,7 +846,35 @@ function flashIt(){const f=$("flash");f.classList.remove("go");void f.offsetWidt
 // ===== VOID reveal: fake rarity glow -> grey -> glitch -> black screen + glitching star -> white flash =====
 const VFAKE=["bloodlust","evil","rainbow","holo","SSR","SR"];
 let VX=null,VB=null;
-function voidStop(){if(VX){cancelAnimationFrame(VX.raf);VX=null}if(VB){cancelAnimationFrame(VB.raf);VB=null}
+let VT=null;
+const VLINES=["YOU'VE COME SO FAR.","THIS IS THE END.","ALL THOSE PACKS. ALL THAT LUCK.","AND FOR WHAT?","IT WAS ALWAYS GOING TO END HERE.","LOOK AT ME.","THERE IS NOTHING BEYOND THIS.","THE VOID REMEMBERS YOU."];
+function vcorrupt(str,p){let o="";for(const ch of str){o+=(ch!==" "&&Math.random()<p)?GCH[Math.floor(Math.random()*GCH.length)]:ch;if(Math.random()<p*.6)o+=GZ[Math.floor(Math.random()*GZ.length)]}return o}
+function voidTextStop(){if(VT){VT.stop();VT=null}$("vtxt").innerHTML=""}
+function voidText(dur){
+ voidTextStop();
+ const box=$("vtxt"),calm=matchMedia("(prefers-reduced-motion:reduce)").matches,tm=[],iv=[];
+ let off=false;
+ const flash=(line,big,life)=>{
+  if(off)return;
+  const el=document.createElement("div");el.className="vl";
+  el.style.fontSize=big?"clamp(1.1rem,5vw,2.4rem)":"clamp(.8rem,3vw,1.4rem)";
+  el.style.left=(50+(Math.random()-.5)*(big?30:60))+"%";
+  el.style.top=(Math.random()<.5?10+Math.random()*26:64+Math.random()*26)+"%";
+  const base=el.style.left;
+  const tick=()=>{el.textContent=vcorrupt(line,big?.07:.16);if(!calm){el.style.transform=`translate(-50%,-50%) translate(${(Math.random()-.5)*12}px,${(Math.random()-.5)*6}px)`+(Math.random()<.15?" skewX(20deg)":"");el.style.opacity=Math.random()<.2?.2:1}else{el.style.transform="translate(-50%,-50%)"}};
+  tick();box.appendChild(el);
+  const h=setInterval(tick,60);iv.push(h);
+  tm.push(setTimeout(()=>{clearInterval(h);el.remove()},life));
+  if(big)SFX.voidStab();
+ };
+ tm.push(setTimeout(()=>flash(VLINES[0],true,950),450));
+ tm.push(setTimeout(()=>flash(VLINES[1],true,1050),1500));
+ const f=setInterval(()=>{const t=performance.now()-t0;if(t>dur-520||t<900)return;flash(VLINES[2+Math.floor(Math.random()*(VLINES.length-2))],false,160+Math.random()*180)},340);
+ const t0=performance.now();iv.push(f);
+ tm.push(setTimeout(()=>{off=true;box.innerHTML=""},dur-420));
+ VT={stop(){off=true;tm.forEach(clearTimeout);iv.forEach(clearInterval);box.innerHTML=""}};
+}
+function voidStop(){voidTextStop();if(VX){cancelAnimationFrame(VX.raf);VX=null}if(VB){cancelAnimationFrame(VB.raf);VB=null}
  const o=$("voidfx"),cv=o.firstElementChild;o.classList.remove("on","fade");$("vscene").classList.remove("on");$("vwhite").style.opacity="";cv.style.opacity="";cv.style.transition=""}
 // after the star: white fades back to the pack, which slowly zooms in with a growing shake / glow / heartbeat
 function voidBuild(d,done){
@@ -856,7 +901,7 @@ function voidBuild(d,done){
 }
 function voidStar(g,cx,cy,R){g.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?R*.45:R;g.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r)}g.closePath()}
 function voidRun(dur,onWhite){
- voidStop();
+ voidStop();voidText(dur);
  const o=$("voidfx"),cv=o.firstElementChild,g=cv.getContext("2d");
  const W=cv.width=Math.max(120,Math.ceil(innerWidth/2)),H=cv.height=Math.max(160,Math.ceil(innerHeight/2));
  const sc=document.createElement("canvas");sc.width=W;sc.height=H;const s=sc.getContext("2d");
@@ -912,7 +957,7 @@ function voidRun(dur,onWhite){
 }
 function voidSpotlight(el,x,t0){
  const fk=VFAKE[Math.floor(Math.random()*VFAKE.length)];
- const fc=VCOL[fk]||COLORS[fk],GREY="#8a8d96",sh=1100,DUR=2700,BUILD=3400,hold=2600,sp=$("spot");
+ const fc=VCOL[fk]||COLORS[fk],GREY="#8a8d96",sh=1100,DUR=3300,BUILD=3400,hold=2600,sp=$("spot");
  let tf="",zt="";
  el.dataset.oc=el.style.getPropertyValue("--c");
  T(()=>{
