@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>cecee</title>
-<meta name="claude:search" content="A gacha card-pulling game. Open free card packs, one earned every minute (up to 25 stored, with an Open all button), with rarity tiers (Common, Rare, Super Rare, Legendary) and a pity counter, plus an animated pack opening and rare holo, rainbow, evil, bloodlust and ultra-rare glitch and void (corrupted label, tv static, shaking, cosmic starfield) variants of every card, then browse a collection book and a top 10 rarest list. Looks like a mobile gacha summon screen. Includes sound effects with a mute button. Cards made by admins are shared with every player.">
+<title>Euphonium Gacha (Admin)</title>
+<meta name="claude:search" content="A gacha card-pulling game. Open free card packs, one earned every minute (up to 25 stored, with an Open all button), with rarity tiers (Common, Rare, Super Rare, Legendary) and a pity counter, plus an animated pack opening and rare holo, rainbow, evil, bloodlust and ultra-rare glitch (corrupted label, tv static, shaking) variants of every card, then browse a collection book and a top 10 rarest list. Looks like a mobile gacha summon screen. Includes sound effects with a mute button. Cards made by admins are shared with every player.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#f6f4fb;--fg:#1d1a2b;--muted:#6b6784;--panel:#ffffff;--line:#ddd8ee;--accent:#6c4cf5;--accent-fg:#fff;
@@ -246,43 +246,11 @@ table.pt td.bar{width:34%}
 #dcBtn.in{border-color:var(--accent)}
 .adminBadge{font-size:10px;letter-spacing:.08em;font-weight:700;color:var(--accent-fg);background:var(--accent);border-radius:6px;padding:2px 6px}
 body:not(.isadmin) #tPt,body:not(.isadmin) #t4,body:not(.isadmin) #t5,body:not(.isadmin) #dbgBtn,body:not(.isadmin) #dbg{display:none!important}
-.trrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}
-.trc{width:128px}.trc .card{min-height:130px}
-.tra{font-size:1.4rem;color:var(--cy)}
-.trin{display:flex;flex-direction:column;gap:6px;min-width:120px}
-table.lb td:nth-child(2),table.lb th:nth-child(2){text-align:left}
-.lbav{width:20px;height:20px;border-radius:50%;vertical-align:-5px;margin-right:6px}
-.cfbox{width:100%;max-width:420px;margin:auto;background:var(--panel);border:2px solid #ff5a5a;border-radius:18px;padding:20px;box-shadow:0 0 36px rgba(255,90,90,.35)}
-.cfbox .btns{justify-content:flex-end}
-button.danger{border-color:#ff5a5a;color:#ff8a8a;font-weight:700}
-button.danger:hover:not(:disabled){background:rgba(255,90,90,.15);border-color:#ff5a5a;color:#fff;box-shadow:0 0 12px rgba(255,90,90,.4)}
-#collection.discarding .card:not(.locked){cursor:crosshair}
-#collection.discarding .card:not(.locked):hover{outline:2px solid #ff5a5a;outline-offset:2px}
-.v-void .vt{background:#14002b;color:#e0c8ff;border:1px solid #8a3cff;box-shadow:0 0 8px #8a3cff}
-.card.v-void{background:radial-gradient(circle at 50% 38%,#000 0 14%,transparent 58%),radial-gradient(ellipse at 15% 100%,rgba(120,40,255,.55),transparent 60%),radial-gradient(ellipse at 95% 0,rgba(200,60,255,.38),transparent 55%),linear-gradient(180deg,#0a0220,#020006);border-color:#9a4dff;box-shadow:0 0 22px #7a2cff,0 0 50px rgba(122,44,255,.4),inset 0 0 26px #000;color:#eadcff;animation:pop .35s both,vpulse 3s ease-in-out infinite}
-.card.v-void .e::before{content:"";position:absolute;left:50%;top:50%;width:132px;height:132px;margin:-66px 0 0 -66px;border-radius:50%;background:conic-gradient(from 0deg,transparent,#c24bff,#fff 10%,transparent 30%,#6a1fff 58%,transparent 80%,#c24bff);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));filter:drop-shadow(0 0 6px #b36bff);animation:vspin 3.5s linear infinite;pointer-events:none}
-.card.v-void .art{position:relative;z-index:1;animation:vwarp 5s ease-in-out infinite}
-.card.v-void .n{background:linear-gradient(90deg,#b88cff,#fff,#8a3cff,#b88cff);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:vtext 3s linear infinite}
-@keyframes vwarp{0%,100%{transform:scale(1);filter:hue-rotate(250deg) saturate(1.5) drop-shadow(0 0 6px #9a4dff)}50%{transform:scale(1.045);filter:hue-rotate(275deg) saturate(1.9) brightness(1.15) drop-shadow(0 0 14px #c58cff)}}
-@keyframes vtext{to{background-position:-200% 0}}
-@keyframes vrise{to{background-position:0 -120px}}
-#vscreen{position:fixed;inset:0;z-index:70;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 50%,#000 0 10%,transparent 62%),conic-gradient(from 0deg at 50% 50%,rgba(0,0,0,.92),rgba(90,20,200,.55),rgba(0,0,0,.92),rgba(170,60,255,.45),rgba(0,0,0,.92))}
-#vscreen.go{animation:vscr 2.4s ease-in-out forwards}
-@keyframes vscr{0%{opacity:0;transform:scale(2.6) rotate(0)}25%{opacity:1;transform:scale(1.1) rotate(70deg)}70%{opacity:.85;transform:scale(1.2) rotate(190deg)}100%{opacity:0;transform:scale(2.4) rotate(300deg)}}
-.card.v-void .f{color:#b79bdf}.card.v-void .odds{color:#9a82c4}
-
-.card.v-void::before{content:"";position:absolute;inset:-40%;pointer-events:none;background:radial-gradient(1.5px 1.5px at 20% 30%,#fff,transparent),radial-gradient(1px 1px at 70% 20%,#d9b8ff,transparent),radial-gradient(1.5px 1.5px at 80% 70%,#fff,transparent),radial-gradient(1px 1px at 35% 80%,#b88cff,transparent),conic-gradient(from 0deg at 50% 50%,transparent,rgba(138,60,255,.35),transparent 40%,rgba(138,60,255,.25),transparent 80%);animation:vspin 9s linear infinite}
-.card.v-void::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(1.5px 1.5px at 20% 20%,#e8d4ff,transparent),radial-gradient(1px 1px at 60% 55%,#fff,transparent),radial-gradient(2px 2px at 85% 80%,#c58cff,transparent),radial-gradient(1px 1px at 40% 92%,#fff,transparent);background-size:100% 120px;animation:vrise 5s linear infinite}
-@keyframes vpulse{50%{box-shadow:0 0 36px #a35bff,inset 0 0 28px #1a0638}}
-@keyframes vspin{to{transform:rotate(360deg)}}
-.flip.lift[data-gv="void"]::before{background:conic-gradient(from 0deg,#000,#7a2cff,#000,#c24bff,#000,#4a14b8,#000);box-shadow:0 0 90px 34px #7a2cff;animation:vhalo 3s linear infinite}
-@keyframes vhalo{0%{transform:scale(.97) rotate(0);opacity:.85}50%{transform:scale(1.12) rotate(180deg);opacity:1}100%{transform:scale(.97) rotate(360deg);opacity:.85}}
-@media (prefers-reduced-motion:reduce){.card.v-void,.card.v-void::before,.card.v-void::after,.card.v-void .e::before,.card.v-void .art,.card.v-void .n,#vscreen.go,.flip.lift[data-gv="void"]::before{animation:none}}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="eg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="64" y2="64"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#ff8f3a"/></linearGradient></defs><symbol id="eup" viewBox="0 0 64 64"><g fill="none" stroke="url(#eg)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="44" r="15"/><circle cx="32" cy="44" r="7" stroke-width="3"/><path d="M17 44C15 36 14 29 14 22"/><path d="M47 44C50 36 50 28 50 20"/></g><g fill="url(#eg)"><path d="M14 22C10 18 6 12 5 6h18c-1 6-5 12-9 16z"/><rect x="27" y="14" width="4" height="14" rx="1.5"/><rect x="33" y="14" width="4" height="14" rx="1.5"/><rect x="39" y="14" width="4" height="14" rx="1.5"/><rect x="26" y="11" width="6" height="3" rx="1.5"/><rect x="32" y="11" width="6" height="3" rx="1.5"/><rect x="38" y="11" width="6" height="3" rx="1.5"/><circle cx="50" cy="15" r="3.5"/></g></symbol></svg>
-<header class="nav"><div class="navin"><div class="brand"><svg class="eupi brandi" viewBox="0 0 64 64"><use href="#eup"/></svg>Euphonium <b>Gacha</b></div><nav class="tabs" id="navtabs"><button id="t1" class="on">Summon</button><button id="t2">Collection</button><button id="t3">Top 10</button><button id="tTr">Trade</button><button id="tLb">Leaderboard</button><button id="t4">Create</button><button id="t5">Edit</button><button id="tPt">Playtest</button></nav><div class="navr"><span class="pill" id="navPacks">🎁 0 / 25</span><button id="mute" aria-label="Toggle sound">🔊</button></div></div></header>
+<header class="nav"><div class="navin"><div class="brand"><svg class="eupi brandi" viewBox="0 0 64 64"><use href="#eup"/></svg>Euphonium <b>Gacha</b></div><nav class="tabs" id="navtabs"><button id="t1" class="on">Summon</button><button id="t2">Collection</button><button id="t3">Top 10</button><button id="t4">Create</button><button id="t5">Edit</button><button id="tPt">Playtest</button></nav><div class="navr"><span class="pill" id="navPacks">🎁 0 / 25</span><button id="mute" aria-label="Toggle sound">🔊</button></div></div></header>
 <main>
  
  
@@ -340,7 +308,6 @@ button.danger:hover:not(:disabled){background:rgba(255,90,90,.15);border-color:#
     <label class="dbgck" style="--c:#e01030"><input type="checkbox" data-fv="evil">EVIL</label>
     <label class="dbgck" style="--c:#c0143c"><input type="checkbox" data-fv="bloodlust">BLOODLUST</label>
     <label class="dbgck" style="--c:#8d929b"><input type="checkbox" data-fv="glitch">GLITCH</label>
-     <label class="dbgck" style="--c:#8a3cff"><input type="checkbox" data-fv="void">VOID</label>
    </div>
    <div class="small">Force rarity (at least one card each)</div>
    <div class="dbgrow">
@@ -365,17 +332,15 @@ button.danger:hover:not(:disabled){background:rgba(255,90,90,.15);border-color:#
    <div class="pity"><i id="pityBar"></i></div>
    <div class="small" style="margin-top:8px" id="varsTxt">Variants on any card: Holo 10% · Rainbow 4% · Evil 1% · Bloodlust 0.1% · Glitch 0.001%</div>
   </div>
-  <div class="panel"><div class="ptitle" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span>Collection progress</span><select id="pf" class="pf"><option value="any">All cards (any variant)</option><optgroup label="Variant"><option value="normal">Normal</option><option value="holo">Holo</option><option value="rainbow">Rainbow</option><option value="evil">Evil</option><option value="bloodlust">Bloodlust</option><option value="glitch">Glitch</option><option value="void">Void</option></optgroup><optgroup label="Rarity"><option value="C">Common</option><option value="R">Rare</option><option value="SR">Super Rare</option><option value="SSR">Legendary</option></optgroup></select></div><div class="bar"><i id="cbar"></i></div><div class="stats" id="stats"></div></div>
+  <div class="panel"><div class="ptitle" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span>Collection progress</span><select id="pf" class="pf"><option value="any">All cards (any variant)</option><optgroup label="Variant"><option value="normal">Normal</option><option value="holo">Holo</option><option value="rainbow">Rainbow</option><option value="evil">Evil</option><option value="bloodlust">Bloodlust</option><option value="glitch">Glitch</option></optgroup><optgroup label="Rarity"><option value="C">Common</option><option value="R">Rare</option><option value="SR">Super Rare</option><option value="SSR">Legendary</option></optgroup></select></div><div class="bar"><i id="cbar"></i></div><div class="stats" id="stats"></div></div>
   <div class="tabs hide" id="rtabs"><button id="rAll" class="on">All cards</button><button id="rRare">Rare</button></div>
   <div id="results" class="grid"></div>
  </div>
 
  <div id="tab-col" class="hide">
   <div class="ctl"><input id="q" type="search" placeholder="Search cards..."><select id="fOwn"><option value="">Owned + missing</option><option value="own">Owned only</option><option value="miss">Missing only</option></select><select id="sortSel"><option value="odds:asc">Sort: Rarity (rarest first)</option><option value="odds:desc">Sort: Rarity (most common first)</option><option value="recent:desc">Sort: Recently collected (newest)</option><option value="recent:asc">Sort: Recently collected (oldest)</option><option value="name:asc">Sort: Name (A-Z)</option><option value="name:desc">Sort: Name (Z-A)</option><option value="copies:desc">Sort: Copies (most)</option><option value="copies:asc">Sort: Copies (fewest)</option></select></div>
-  <div class="tabs" id="vtabs"><button data-v="normal" class="on">Normal</button><button data-v="holo">Holo</button><button data-v="rainbow">Rainbow</button><button data-v="evil">Evil</button><button data-v="bloodlust">Bloodlust</button><button data-v="glitch">Glitch</button><button data-v="void">Void</button><button data-v="all">All owned</button></div>
-  <div class="btns" style="margin:0 0 10px"><button id="discBtn" class="danger">Discard</button><button id="clrBtn" class="danger">Clear all my cards</button></div>
-   <div class="small hide" id="discNote" style="margin-bottom:10px"></div>
-   <div class="small" id="progress" style="margin-bottom:10px"></div>
+  <div class="tabs" id="vtabs"><button data-v="normal" class="on">Normal</button><button data-v="holo">Holo</button><button data-v="rainbow">Rainbow</button><button data-v="evil">Evil</button><button data-v="bloodlust">Bloodlust</button><button data-v="glitch">Glitch</button><button data-v="all">All owned</button></div>
+  <div class="small" id="progress" style="margin-bottom:10px"></div>
   <div id="collection" class="grid"></div>
  </div>
 
@@ -420,27 +385,9 @@ button.danger:hover:not(:disabled){background:rgba(255,90,90,.15);border-color:#
  </div>
 
  
-<div id="tab-tr" class="hide">
- <div class="panel hide" id="trGate"><div class="ptitle">Trading needs an account</div><div class="small">Sign in with Discord to trade cards with other players.</div><div class="btns"><button class="main" id="trSign">Sign in with Discord</button></div></div>
- <div id="trMain">
-  <div class="panel"><div class="ptitle">Post an offer</div>
-   <div class="crform"><label for="trGive">You give</label><select id="trGive"></select>
-   <label for="trWant">You want</label><div class="ctl" style="margin:0"><select id="trWant"></select><select id="trWantV"></select></div>
-   <div class="btns"><button class="main" id="trPost">Post offer</button><button id="trSim">Test: fake player accepts my offers</button></div>
-   <div class="small" id="trMsg"></div></div>
-   <div class="small" style="margin-top:8px">The card you offer is held while the offer is open. Cancel to get it back.</div></div>
-  <div class="panel"><div class="ptitle">Your offers</div><div id="trMine"></div></div>
-  <div class="panel"><div class="ptitle">Open market</div><div id="trList"></div></div>
- </div>
-</div>
-<div id="tab-lb" class="hide">
- <div class="panel"><div class="ptitle">Your score</div><div id="lbMine"></div><div class="small" id="lbPts" style="margin-top:8px"></div></div>
- <div class="panel"><div class="ptitle">Leaderboard (accounts only)</div><div id="lbBox"></div></div>
-</div>
 </main>
 
-<div id="gstatic"></div><div id="vscreen"></div>
-<div id="cfm" class="cm hide"><div class="cfbox"><div class="ptitle" id="cfT"></div><div id="cfB"></div><div class="btns" id="cfBtns"></div></div></div>
+<div id="gstatic"></div>
 <div id="ov" class="ov hide"><div id="flash"></div><div id="spot"></div><div class="ovin">
  <div id="packwrap"><div id="pack" class="pack"><svg class="eupi" viewBox="0 0 64 64"><use href="#eup"/></svg><div class="pl">TAP TO OPEN</div></div></div>
  <button class="main hide" id="collect">Collect</button>
@@ -464,9 +411,9 @@ const RATES=[["SSR",2],["SR",10],["R",28],["C",60]];
 const NAMES={C:"COMMON",R:"RARE",SR:"SUPER RARE",SSR:"LEGENDARY"};
 const COLORS={C:"var(--C)",R:"var(--R)",SR:"var(--SR)",SSR:"var(--SSR)"};
 let COST=160, HARD_PITY=50;
-const VARS=[["glitch",0.003],["void",0.003],["bloodlust",0.1],["evil",1],["rainbow",4],["holo",10]];
-const VNAME={holo:"HOLO",rainbow:"RAINBOW",evil:"EVIL",bloodlust:"BLOODLUST",glitch:"GLITCH",void:"VOID"};
-const VCOL={holo:"#4fd8ff",rainbow:"#ff4fd8",evil:"#e01030",bloodlust:"#ff0a2a",glitch:"#d5d9e0",void:"#8a3cff"};
+const VARS=[["glitch",0.001],["bloodlust",0.1],["evil",1],["rainbow",4],["holo",10]];
+const VNAME={holo:"HOLO",rainbow:"RAINBOW",evil:"EVIL",bloodlust:"BLOODLUST",glitch:"GLITCH"};
+const VCOL={holo:"#4fd8ff",rainbow:"#ff4fd8",evil:"#e01030",bloodlust:"#ff0a2a",glitch:"#d5d9e0"};
 const GCH="█▓▒░#@%$?!/\\[]{}|0123456789ΞЖДЯΩ",GZ=["\u0336","\u0337","\u0335","\u0338"];
 function gtext(){let s="";for(const ch of VNAME.glitch){s+=Math.random()<.5?GCH[Math.floor(Math.random()*GCH.length)]:ch;if(Math.random()<.25)s+=GZ[Math.floor(Math.random()*GZ.length)]}return s}
 setInterval(()=>document.querySelectorAll(".v-glitch .vt").forEach(el=>{el.textContent=gtext()}),110);
@@ -607,22 +554,18 @@ const SFX={
  glitch(){dtone(70,0,1.3,.3);dtone(520,.05,.9,.18);dnoise(0,1.1,.35);for(let i=0;i<8;i++){const t=.1+i*.11+Math.random()*.04;dnoise(t,.05,.4);dtone(100+Math.random()*1500,t,.14,.2)}},
  charge(d,g){if(g){dtone(55,0,d,.12);dnoise(0,d,.12)}else{tone(160,0,d,'sawtooth',.06,900);tone(320,0,d,'sine',.08,1800);noise(0,d,.1,1200)}},
  rareHit(r){const n=r==='SSR'?[523,659,784,1047,1319,1568,2093]:[523,659,784,1047];n.forEach((f,i)=>tone(f,i*.06,.7,'triangle',.11));tone(70,0,.5,'sine',.35,38);noise(0,.4,.18,1800)},
- collect(){tone(988,0,.1,'square',.08);tone(1319,.09,.35,'square',.08)},
- voidv(){tone(55,0,1.6,'sine',.35,28);tone(82,0,1.6,'sawtooth',.06,41);tone(1760,.2,1.2,'sine',.05,220);noise(0,1.2,.1,120)}
+ collect(){tone(988,0,.1,'square',.08);tone(1319,.09,.35,'square',.08)}
 };
-function isRare(x){return x.card.rarity==="SR"||x.card.rarity==="SSR"||["rainbow","evil","bloodlust","glitch","void"].includes(x.v)}
+function isRare(x){return x.card.rarity==="SR"||x.card.rarity==="SSR"||["rainbow","evil","bloodlust","glitch"].includes(x.v)}
 function rareSound(x){
- if(x.v==="void")SFX.voidv();
- else if(x.v==="glitch")SFX.glitch();
+ if(x.v==="glitch")SFX.glitch();
  else if(x.v==="bloodlust")SFX.blood();
  else if(x.v==="evil")SFX.evil();
  else if(x.v==="rainbow"){SFX.rareHit("SSR");SFX.rainbow()}
  else SFX.rareHit(x.card.rarity);
 }
-function voidScreen(){const g=$("vscreen");g.classList.remove("go");void g.offsetWidth;g.classList.add("go")}
 function flipSound(x,i){
- if(x.v==='void'){SFX.voidv();voidScreen()}
- else if(x.v==='glitch'){SFX.glitch();glitchScreen()}
+ if(x.v==='glitch'){SFX.glitch();glitchScreen()}
  else if(x.v==='bloodlust')SFX.blood();
  else if(x.v==='evil')SFX.evil();
  else if(x.v==='rainbow'){if(i<10)SFX.rainbow()}
@@ -668,7 +611,7 @@ function openAnim(res){
  const rank=["C","R","SR","SSR"];
  const best=res.reduce((b,x)=>rank.indexOf(x.card.rarity)>rank.indexOf(b)?x.card.rarity:b,"C");
  const pk=$("pack");
- const bv=["void","glitch","bloodlust","evil","rainbow","holo"].find(k=>res.some(x=>x.v===k));
+ const bv=["glitch","bloodlust","evil","rainbow","holo"].find(k=>res.some(x=>x.v===k));
  pk.style.setProperty("--g",bv?VCOL[bv]:COLORS[best]);
  pk.className="pack";
  $("packwrap").classList.remove("hide");
@@ -704,7 +647,7 @@ let RT=[];function T(fn,ms){RT.push(setTimeout(fn,ms))}
 function follow(el){const o=$("ov"),r=el.getBoundingClientRect(),over=r.bottom-(innerHeight-24);if(over>0)o.scrollTo({top:o.scrollTop+over+r.height*.5,behavior:"smooth"})}
 function flashIt(){const f=$("flash");f.classList.remove("go");void f.offsetWidth;f.classList.add("go")}
 function spotlight(el,x,t0){
- const gl=x.v==="glitch",big=gl||x.card.rarity==="SSR"||["evil","bloodlust","rainbow","void"].includes(x.v);
+ const gl=x.v==="glitch",big=gl||x.card.rarity==="SSR"||["evil","bloodlust","rainbow"].includes(x.v);
  const sh=gl?1400:big?1000:700,hold=gl?1900:1300;
  const col=x.v!=="normal"?VCOL[x.v]:COLORS[x.card.rarity];
  T(()=>{
@@ -857,7 +800,7 @@ edFill();
 
 // ===== shared cards (shown to all players) =====
 // Paste your Cloudflare Worker URL here (see worker.js), e.g. "https://gacha-cards.yourname.workers.dev"
-const CARD_API=""/*PLAYTEST: original URL was https://gacha-cards.trovetaleteller.workers.dev/ */;
+const CARD_API="https://gacha-cards.trovetaleteller.workers.dev/";
 (function(){
  if(!CARD_API)return;
  const base=CARD_API.replace(/\/+$/,"");
@@ -914,7 +857,7 @@ document.querySelectorAll("#vtabs button").forEach(b=>b.onclick=()=>{CV=b.datase
 const PTD={r:{},v:{},pity:HARD_PITY,s:PACKMS/1000,m:MAXP};
 RATES.forEach(a=>PTD.r[a[0]]=a[1]);VARS.forEach(a=>PTD.v[a[0]]=a[1]);
 const PT_R={...PTD.r},PT_V={...PTD.v};let PT_P=PTD.pity,PT_S=PTD.s,PT_M=PTD.m;
-const PTK=["SSR","SR","R","C"],PTVK=["void","glitch","bloodlust","evil","rainbow","holo"];
+const PTK=["SSR","SR","R","C"],PTVK=["glitch","bloodlust","evil","rainbow","holo"];
 const ptfmt=x=>String(+x.toFixed(x<0.01?4:x<1?3:2));
 function ptTuneHTML(){
  let h='<div class="pt-sub">RARITY WEIGHTS (auto-normalised to 100%)</div>';
@@ -937,7 +880,7 @@ function ptApply(){
  for(const k of PTVK){const e=document.querySelector(`[data-vv="${k}"]`);if(e)e.textContent=ptfmt(VARS.find(a=>a[0]===k)[1])+"%"}
  const PN={C:"Common",R:"Rare",SR:"Super Rare",SSR:"Legendary"};
  $("ratesBox").innerHTML=["C","R","SR","SSR"].map(k=>`<span style="--c:${COLORS[k]}"><b>${PN[k]}</b> ${ptfmt(RATES.find(a=>a[0]===k)[1])}%</span>`).join("");
- $("varsTxt").textContent="Variants on any card: "+["holo","rainbow","evil","bloodlust","glitch","void"].map(k=>VNAME[k][0]+VNAME[k].slice(1).toLowerCase()+" "+ptfmt(VARS.find(a=>a[0]===k)[1])+"%").join(" \u00b7 ");
+ $("varsTxt").textContent="Variants on any card: "+["holo","rainbow","evil","bloodlust","glitch"].map(k=>VNAME[k][0]+VNAME[k].slice(1).toLowerCase()+" "+ptfmt(VARS.find(a=>a[0]===k)[1])+"%").join(" \u00b7 ");
  render();ptRender();
 }
 function ptBuild(){
@@ -957,8 +900,8 @@ $("ptReset").onclick=()=>{Object.assign(PT_R,PTD.r);Object.assign(PT_V,PTD.v);PT
 
 // simulator (sandbox state, separate from S)
 let PTS=null,PTT=null;
-const PTVS=["normal","holo","rainbow","evil","bloodlust","glitch","void"],PTMS=[25,50,75,90,100];
-function ptNew(){PTS={packs:0,cards:0,rar:{C:0,R:0,SR:0,SSR:0},vr:{normal:0,holo:0,rainbow:0,evil:0,bloodlust:0,glitch:0,void:0},pity:0,forced:0,gap:0,gapSum:0,gapN:0,maxGap:0,ownC:new Set(),ownK:new Set(),ms:{},feed:[]}}
+const PTVS=["normal","holo","rainbow","evil","bloodlust","glitch"],PTMS=[25,50,75,90,100];
+function ptNew(){PTS={packs:0,cards:0,rar:{C:0,R:0,SR:0,SSR:0},vr:{normal:0,holo:0,rainbow:0,evil:0,bloodlust:0,glitch:0},pity:0,forced:0,gap:0,gapSum:0,gapN:0,maxGap:0,ownC:new Set(),ownK:new Set(),ms:{},feed:[]}}
 function ptRoll(){
  const forced=PTS.pity>=HARD_PITY-1;let rar="C";
  if(forced)rar="SSR";else{let r=Math.random()*100,acc=0;for(const [k,w] of RATES){acc+=w;if(r<acc){rar=k;break}}}
@@ -1002,7 +945,7 @@ function ptRender(){
  $("ptStats").innerHTML=[
   [s.packs.toLocaleString(),"Packs opened"],[tot.toLocaleString(),"Cards pulled"],[s.rar.SSR.toLocaleString(),"Legendary pulls"],
   [s.gapN?avg.toFixed(1):"\u2014","Avg pulls / legendary"],[s.maxGap||"\u2014","Longest drought (pulls)"],[s.forced.toLocaleString(),"Pity-forced legendaries"],
-  [s.ownC.size+" / "+CARDS.length,"Unique cards (any variant)"],[(s.ownK.size/(CARDS.length*7)*100).toFixed(1)+"%","All card+variant combos"]
+  [s.ownC.size+" / "+CARDS.length,"Unique cards (any variant)"],[(s.ownK.size/(CARDS.length*6)*100).toFixed(1)+"%","All card+variant combos"]
  ].map(a=>`<div class="stat"><b>${a[0]}</b><span>${a[1]}</span></div>`).join("");
  $("ptRar").innerHTML=ptTable(PTK.map(k=>({l:NAMES[k],c:COLORS[k],e:RATES.find(a=>a[0]===k)[1],n:s.rar[k]})),tot);
  $("ptVar").innerHTML=ptTable(PTVS.map(k=>({l:k==="normal"?"NORMAL":VNAME[k],c:k==="normal"?"#8d97ab":VCOL[k],e:fv(k),n:s.vr[k]})),tot);
@@ -1033,9 +976,9 @@ ptNew();ptBuild();
 // 2) Under OAuth2 > Redirects add the exact URL where this file is hosted (https://..., not file://).
 const DISCORD_CLIENT_ID="1581835558811078722";
 const ADMIN_USERS=["devious_also","ceeceeninja","skulll326"];
-let DCU={username:"playtester",name:"Playtester",avatar:""}/*PLAYTEST: fake account; original is let DCU=null; */;
+let DCU=null;
 const dcStore={get(){try{return JSON.parse(localStorage.getItem("gacha-discord")||"null")}catch(e){return null}},set(v){try{v?localStorage.setItem("gacha-discord",JSON.stringify(v)):localStorage.removeItem("gacha-discord")}catch(e){}}};
-function dcIsAdmin(){return true/*PLAYTEST: remove to restore Discord admin check*/}
+function dcIsAdmin(){return !!(DCU&&ADMIN_USERS.includes(String(DCU.username).toLowerCase()))}
 function dcApply(){
  document.body.classList.toggle("isadmin",dcIsAdmin());
  const b=$("dcBtn");
@@ -1071,146 +1014,6 @@ function dcSignIn(){
  if(token)dcLoad(token).then(u=>{DCU=u;dcApply()}).catch(()=>{try{sessionStorage.removeItem("gacha-dctoken")}catch(e){}DCU=null;dcApply()});
  dcApply();
 })();
-
-// ===== points, leaderboard, trading =====
-// Points for one unique card+variant = PVAL_R[rarity] * PVAL_V[variant]. Edit these two tables to rebalance.
-const PVAL_R={C:1,R:3,SR:10,SSR:30};
-const PVAL_V={normal:1,holo:2,rainbow:4,evil:10,bloodlust:25,glitch:50,void:100};
-const kPts=k=>{const [id,v="normal"]=k.split(":"),c=CARDS.find(x=>x.id===id);return c?(PVAL_R[c.rarity]||1)*(PVAL_V[v]||1):0};
-const ownedKeys=()=>Object.keys(S.owned).filter(k=>S.owned[k]>0&&CARDS.some(c=>c.id===k.split(":")[0]));
-const myScore=()=>ownedKeys().reduce((a,k)=>a+kPts(k),0);
-const kName=k=>{const [id,v="normal"]=k.split(":"),c=CARDS.find(x=>x.id===id);return c?unesc(c.name)+(v!=="normal"?" \u00b7 "+VNAME[v]:""):"Unknown card"};
-const kCard=k=>{const [id,v="normal"]=k.split(":"),c=CARDS.find(x=>x.id===id);return c?cardHTML(c,{v}):'<div class="small">Unknown card</div>'};
-function addCard(k){if(!S.owned[k]){(S.got=S.got||{})[k]=Date.now();(S.gotPack=S.gotPack||{})[k]=Math.floor(S.opened||0)+1}S.owned[k]=(S.owned[k]||0)+1;(S.last=S.last||{})[k]=Date.now()}
-function takeCard(k){S.owned[k]--;if(S.owned[k]<=0)delete S.owned[k]}
-
-// --- backend: real Cloudflare worker when CARD_API is set, otherwise an in-browser mock for playtesting ---
-const MK={
- get(){try{const v=JSON.parse(localStorage.getItem("gacha-mock")||"null");if(v)return v}catch(e){}return MK.seed()},
- put(v){try{localStorage.setItem("gacha-mock",JSON.stringify(v))}catch(e){}},
- seed(){const a=CARDS[0].id,b=(CARDS[1]||CARDS[0]).id,pl=n=>({username:n,name:n});
-  const v={lb:{ceeceeninja:{...pl("ceeceeninja"),score:412,cards:38},skulll326:{...pl("skulll326"),score:150,cards:21},devious_also:{...pl("devious_also"),score:77,cards:12}},
-   trades:[{id:"t1",from:"skulll326",fromName:"skulll326",give:b+":holo",want:a,status:"open"}]};MK.put(v);return v}
-};
-function mock(m,p,b){
- const d=MK.get(),me=DCU?DCU.username:"";
- if(m==="GET"&&p==="/leaderboard")return Object.values(d.lb);
- if(!me)throw new Error("401");
- if(m==="POST"&&p==="/leaderboard"){d.lb[me]={username:me,name:DCU.name,avatar:DCU.avatar,score:b.score,cards:b.cards};MK.put(d);return{ok:1}}
- if(m==="GET"&&p==="/trades")return d.trades;
- if(m==="POST"&&p==="/trades"){d.trades.push({id:"t"+Date.now(),from:me,fromName:DCU.name,give:b.give,want:b.want,status:"open"});MK.put(d);return{ok:1}}
- const mm=p.match(/^\/trades\/([^/]+)(?:\/(accept|claim))?$/),t=mm&&d.trades.find(x=>x.id===decodeURIComponent(mm[1]));
- if(!t)throw new Error("404");
- const rm=()=>{d.trades=d.trades.filter(x=>x!==t);MK.put(d);return{ok:1}};
- if(m==="POST"&&mm[2]==="accept"){if(t.status!=="open"||t.from===me)throw new Error("409");return rm()}
- if(m==="POST"&&mm[2]==="claim"){if(t.from!==me||t.status!=="accepted")throw new Error("409");return rm()}
- if(m==="DELETE"){if(t.from!==me||t.status!=="open")throw new Error("409");return rm()}
- throw new Error("404");
-}
-async function api(m,p,b){
- if(!CARD_API)return mock(m,p,b);
- const h={};let tk="";try{tk=sessionStorage.getItem("gacha-dctoken")||""}catch(e){}
- if(tk)h.Authorization="Bearer "+tk;if(b)h["Content-Type"]="application/json";
- const r=await fetch(CARD_API.replace(/\/+$/,"")+p,{method:m,headers:h,body:b?JSON.stringify(b):undefined});
- if(!r.ok)throw new Error(String(r.status));return r.json();
-}
-
-// --- leaderboard ---
-let lbT=null;
-function lbPush(){clearTimeout(lbT);lbT=setTimeout(()=>{if(DCU)api("POST","/leaderboard",{score:myScore(),cards:ownedKeys().length}).catch(()=>{})},2500)}
-const _sv=save;save=function(){_sv();lbPush()};
-async function lbRender(){
- const me=DCU&&DCU.username;
- $("lbMine").textContent=myScore().toLocaleString()+" pts \u00b7 "+ownedKeys().length+" unique cards"+(DCU?"":" \u2014 sign in with Discord to appear on the board");
- $("lbPts").innerHTML="Each unique card + variant counts once: rarity \u00d7 variant. "+Object.keys(PVAL_R).map(k=>`<b style="color:${COLORS[k]}">${NAMES[k]}</b> ${PVAL_R[k]}`).join(" \u00b7 ")+" | "+Object.keys(PVAL_V).map(k=>`<b style="color:${k==="normal"?"inherit":VCOL[k]}">${k==="normal"?"Normal":VNAME[k]}</b> \u00d7${PVAL_V[k]}`).join(" \u00b7 ");
- try{
-  const rows=(await api("GET","/leaderboard")).sort((a,b)=>b.score-a.score).slice(0,50);
-  $("lbBox").innerHTML=rows.length?'<table class="pt lb"><tr><th>#</th><th>Player</th><th>Points</th><th>Cards</th></tr>'+rows.map((r,i)=>`<tr${r.username===me?' style="background:rgba(34,214,245,.12)"':""}><td>${i+1}</td><td>${r.avatar&&String(r.avatar).startsWith("https://cdn.discordapp.com/")?`<img class="lbav" src="${esc(r.avatar)}" alt="">`:""}${esc(r.name||r.username)}</td><td>${(+r.score||0).toLocaleString()}</td><td>${+r.cards||0}</td></tr>`).join("")+"</table>":'<div class="small">No accounts on the board yet.</div>';
- }catch(e){$("lbBox").innerHTML='<div class="small">Couldn\'t load the leaderboard.</div>'}
-}
-
-// --- trading (account required). Offered card is escrowed in the offer until accepted or cancelled. ---
-let TRL=[];
-const trMsg=t=>{$("trMsg").textContent=t};
-function trForm(){
- const g=$("trGive"),keep=g.value;g.innerHTML="";
- ownedKeys().sort((a,b)=>kPts(b)-kPts(a)).forEach(k=>g.add(new Option(kName(k)+" (\u00d7"+S.owned[k]+", "+kPts(k)+" pts)",k)));
- if(!g.options.length){g.add(new Option("You don't own any cards yet - open some packs first",""));$("trPost").disabled=true}else $("trPost").disabled=false;
- if(keep)g.value=keep;
- const w=$("trWant"),v=$("trWantV");
- if(w.options.length!==CARDS.length){const kw=w.value;w.innerHTML="";CARDS.forEach(c=>w.add(new Option(unesc(c.name),c.id)));if(kw)w.value=kw}
- if(!v.options.length){v.add(new Option("Normal","normal"));Object.keys(VNAME).forEach(k=>v.add(new Option(VNAME[k],k)))}
-}
-function trDraw(){
- const gate=!DCU;$("trGate").classList.toggle("hide",!gate);$("trMain").classList.toggle("hide",gate);
- if(gate)return;trForm();$("trSim").classList.toggle("hide",!!CARD_API);
- const me=DCU.username,row=(t,mine)=>`<div class="trrow"><div class="trc">${kCard(t.give)}</div><div class="tra">\u21c4</div><div class="trc">${kCard(t.want)}</div><div class="trin"><div class="small">${mine?"You give \u2192 you get":"From "+esc(t.fromName||t.from)}</div>${mine?`<button data-tc="${esc(t.id)}">Cancel</button>`:`<button class="main" data-ta="${esc(t.id)}"${S.owned[t.want]>0?"":" disabled"}>${S.owned[t.want]>0?"Accept":"You don't own it"}</button>`}</div></div>`;
- const mine=TRL.filter(t=>t.from===me),others=TRL.filter(t=>t.from!==me);
- $("trMine").innerHTML=mine.length?mine.map(t=>row(t,1)).join(""):'<div class="small">No active offers.</div>';
- $("trList").innerHTML=others.length?others.map(t=>row(t,0)).join(""):'<div class="small">No open offers from other players.</div>';
-}
-async function trLoad(){
- if(!DCU){TRL=[];return trDraw()}
- try{TRL=await api("GET","/trades")}catch(e){TRL=[];trDraw();$("trList").innerHTML='<div class="small">Couldn\'t load trades.</div>';return}
- for(const t of TRL.filter(x=>x.from===DCU.username&&x.status==="accepted")){
-  try{await api("POST","/trades/"+encodeURIComponent(t.id)+"/claim",{});addCard(t.want);save();render();trMsg("Your offer was accepted \u2014 you received "+kName(t.want)+".")}catch(e){}
- }
- TRL=TRL.filter(x=>x.status==="open");trDraw();
-}
-async function trPost(){
- const give=$("trGive").value,want=key($("trWant").value,$("trWantV").value);
- if(!give||!(S.owned[give]>0))return trMsg("Pick a card you own to offer.");
- if(give===want)return trMsg("The offer and the request can't be the same card.");
- takeCard(give);save();render();
- try{await api("POST","/trades",{give,want});trMsg("Offer posted. Your card is held until it's accepted or you cancel.")}
- catch(e){addCard(give);save();render();trMsg("Couldn't post the offer.")}
- trLoad();
-}
-async function trAccept(id){
- const t=TRL.find(x=>x.id===id);if(!t||!DCU)return;
- if(!(S.owned[t.want]>0))return trMsg("You don't own "+kName(t.want)+".");
- if(!CARDS.some(c=>c.id===t.give.split(":")[0]))return trMsg("That card isn't in this game.");
- try{await api("POST","/trades/"+encodeURIComponent(id)+"/accept",{})}catch(e){trMsg("Someone else got that trade first.");return trLoad()}
- takeCard(t.want);addCard(t.give);save();render();trMsg("Trade complete: you got "+kName(t.give)+".");trLoad();
-}
-async function trCancel(id){
- const t=TRL.find(x=>x.id===id);if(!t)return;
- try{await api("DELETE","/trades/"+encodeURIComponent(id));addCard(t.give);save();render();trMsg("Offer cancelled, card returned.")}
- catch(e){trMsg("Couldn't cancel (it may have just been accepted).")}
- trLoad();
-}
-$("trPost").onclick=trPost;$("trSign").onclick=()=>dcSignIn();
-$("trSim").onclick=()=>{const d=MK.get();d.trades.forEach(t=>{if(DCU&&t.from===DCU.username&&t.status==="open")t.status="accepted"});MK.put(d);trLoad()};
-$("tab-tr").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.ta)trAccept(b.dataset.ta);else if(b.dataset.tc)trCancel(b.dataset.tc)});
-let CUR=1;const _t2=tab;
-tab=function(n){_t2(n);CUR=n;$("tab-tr").classList.toggle("hide",n!==10);$("tab-lb").classList.toggle("hide",n!==11);$("tTr").classList.toggle("on",n===10);$("tLb").classList.toggle("on",n===11);if(n===10)trLoad();if(n===11)lbRender()};
-$("tTr").onclick=()=>tab(10);$("tLb").onclick=()=>tab(11);
-setInterval(()=>{if(CUR===10)trLoad();if(CUR===11)lbRender()},12000);
-
-// ===== discard + clear data (in-page confirms: published pages block confirm()) =====
-function cfm(title,body,btns){
- $("cfT").textContent=title;$("cfB").innerHTML=body;const bx=$("cfBtns");bx.innerHTML="";
- btns.forEach(b=>{const e=document.createElement("button");e.textContent=b.t;if(b.cls)e.className=b.cls;e.onclick=()=>{$("cfm").classList.add("hide");if(b.fn)b.fn()};bx.appendChild(e)});
- $("cfm").classList.remove("hide");
-}
-let DISC=false;
-function discNote(t){const n=$("discNote");n.textContent=t;n.classList.toggle("hide",!t)}
-function discMode(on){DISC=on;$("collection").classList.toggle("discarding",on);$("discBtn").textContent=on?"Done discarding":"Discard";discNote(on?"Discard mode: tap any card you own to delete it.":"")}
-$("discBtn").onclick=()=>discMode(!DISC);
-$("collection").addEventListener("click",e=>{
- if(!DISC)return;const c=e.target.closest(".card");if(!c)return;e.stopPropagation();e.preventDefault();
- const k=key(c.dataset.cid,c.dataset.cv),n=S.owned[k]||0;if(!n)return;
- const take=cnt=>{S.owned[k]-=cnt;if(S.owned[k]<=0)delete S.owned[k];save();render();discNote("Discarded "+cnt+"\u00d7 "+kName(k)+". Discard mode is still on.")};
- const b=[{t:"Cancel"}];if(n>1)b.push({t:"Discard one",cls:"danger",fn:()=>take(1)});b.push({t:n>1?"Discard all "+n:"Discard",cls:"danger",fn:()=>take(n)});
- cfm("Discard this card?",`<div style="width:130px;margin:0 auto 10px">${kCard(k)}</div><div class="small" style="text-align:center">You own \u00d7${n}. It's worth ${kPts(k)} pts each. This can't be undone.</div>`,b);
-},true);
-$("clrBtn").onclick=()=>{
- const n=Object.values(S.owned).reduce((a,b)=>a+b,0);
- if(!n)return discNote("You don't have any cards to clear.");
- cfm("Clear all your cards?",`<div class="small">This removes all ${n.toLocaleString()} cards from your collection (${ownedKeys().length} unique). Packs and pity are kept.</div>`,[{t:"Cancel"},{t:"Continue",cls:"danger",fn:()=>
-  cfm("Are you absolutely sure?",'<div class="small">Last chance: every card and variant you own will be deleted permanently. This cannot be undone.</div>',[{t:"No, keep my cards"},{t:"Delete all my cards",cls:"danger",fn:()=>{S.owned={};S.got={};S.last={};S.gotPack={};save();render();discNote("All your cards were cleared.")}}])}]);
-};
-lbPush();
 
 render();
 </script>
