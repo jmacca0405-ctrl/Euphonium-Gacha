@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Euphonium Gacha (Admin)</title>
-<meta name="claude:search" content="A gacha card-pulling game. Open free card packs, one earned every minute (up to 25 stored, with an Open all button), with rarity tiers (Common, Rare, Super Rare, Legendary) and a pity counter, plus an animated pack opening and rare holo, rainbow, evil, bloodlust and ultra-rare glitch (corrupted label, tv static, shaking) variants of every card, then browse a collection book and a top 10 rarest list. Looks like a mobile gacha summon screen. Includes sound effects with a mute button. Cards made by admins are shared with every player.">
+<meta name="claude:search" content="A gacha card-pulling game. Open free card packs, one earned every minute (up to 25 stored, with an Open all button), with rarity tiers (Common, Rare, Super Rare, Legendary) and a pity counter, plus an animated pack opening and rare holo, rainbow, evil, bloodlust, glitch (corrupted label, tv static, shaking) and the near-impossible void (black card, glitching star reveal) variants of every card, then browse a collection book and a top 10 rarest list. Looks like a mobile gacha summon screen. Includes sound effects with a mute button. Cards made by admins are shared with every player.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#f6f4fb;--fg:#1d1a2b;--muted:#6b6784;--panel:#ffffff;--line:#ddd8ee;--accent:#6c4cf5;--accent-fg:#fff;
@@ -111,6 +111,27 @@ button:disabled{opacity:.45;cursor:not-allowed}
 #gstatic.go{animation:gnoise .2s steps(1,end) infinite,gfade 2s steps(1,end) forwards}
 @keyframes gfade{0%{opacity:.85}7%{opacity:.45}12%{opacity:.8}20%{opacity:.3}28%{opacity:.7}40%{opacity:.45}55%{opacity:.3}70%{opacity:.18}85%{opacity:.08}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.card.v-glitch{animation:pop .35s both}.card.v-glitch .e,.card.v-glitch::after,.card.v-glitch::before{animation:none}#gstatic.go{animation:gfade 2s linear forwards}}
+
+/* ===== VOID variant ===== */
+.v-void .vt{background:#000;color:#d4d4e2;border:1px solid #3c3c4e;letter-spacing:.22em;text-shadow:0 0 6px #fff,0 0 14px #8a8aa8}
+.card.v-void{background:radial-gradient(circle at 50% 36%,#1a1a22,#000 72%);border-color:#2c2c38;color:#c9c9d6;box-shadow:0 0 18px 4px #000,0 0 46px 10px rgba(88,40,140,.55),inset 0 0 26px #000;animation:pop .35s both,vpulse 3.2s ease-in-out infinite;z-index:1}
+.card.v-void .f{color:#6f6f82}
+.card.v-void .r{color:#8c8ca2}
+.card.v-void .n{text-shadow:0 0 8px #000,0 0 14px #7a7a99}
+.card.v-void .e{filter:grayscale(1) brightness(.55) contrast(1.4) drop-shadow(0 0 8px #000) drop-shadow(0 0 4px #9a9ab8);animation:vimg 4.5s steps(1,end) infinite}
+.card.v-void .odds{color:#6a6a7e}
+.card.v-void::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background-image:var(--noise);background-size:90px 90px;opacity:.3;mix-blend-mode:screen;filter:brightness(.6) contrast(1.5);animation:gnoise .22s steps(1,end) infinite}
+.card.v-void::after{content:"";position:absolute;inset:-22px;z-index:-1;pointer-events:none;border-radius:34px;background-image:var(--noise);background-size:90px 90px;filter:brightness(.45) contrast(1.8);-webkit-mask-image:radial-gradient(closest-side,transparent 56%,#000 78%,transparent 100%);mask-image:radial-gradient(closest-side,transparent 56%,#000 78%,transparent 100%);animation:gnoise .18s steps(1,end) infinite,vaura 2.4s ease-in-out infinite alternate}
+@keyframes vpulse{0%,100%{box-shadow:0 0 18px 4px #000,0 0 40px 8px rgba(88,40,140,.5),inset 0 0 26px #000}50%{box-shadow:0 0 28px 8px #000,0 0 74px 22px rgba(112,52,176,.78),inset 0 0 36px #000}}
+@keyframes vaura{from{opacity:.55;transform:scale(.97)}to{opacity:1;transform:scale(1.04)}}
+@keyframes vimg{0%,90%,100%{transform:none}91%{transform:translateX(-3px) skewX(7deg)}93%{transform:translateX(4px)}95%{transform:none}}
+.flip.lift[data-gv="void"]::before{background:#07070b;box-shadow:0 0 70px 28px #000,0 0 130px 52px rgba(112,52,176,.6);animation:gpulse 1.8s ease-in-out infinite alternate}
+.flip.lift[data-gv="voidgrey"]::before{background:#8a8d96;box-shadow:0 0 60px 22px #8a8d96;animation:gflick .12s steps(1,end) infinite}
+#voidfx{position:fixed;inset:0;z-index:90;background:#000;display:none;touch-action:none}
+#voidfx.on{display:block}
+#voidfx.fade{opacity:0;transition:opacity .95s ease-out}
+#voidfx canvas{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated}
+@media (prefers-reduced-motion:reduce){.card.v-void,.card.v-void .e,.card.v-void::before,.card.v-void::after{animation:none}.card.v-void{animation:pop .35s both}}
 .flip{transition:transform .7s cubic-bezier(.2,.8,.2,1)}
 .flip.lift{position:relative;z-index:30}
 .flip.shk .back{animation:cshake var(--sd,900ms) linear both}
@@ -384,7 +405,7 @@ button.tile{cursor:pointer}
  </div>
  <div class="pt-grid">
   <div class="panel"><div class="ptitle">Packs to reach collection milestones</div><div class="small">Share of unique cards owned (any variant), in the simulated run.</div><div id="ptMs"></div></div>
-  <div class="panel"><div class="ptitle">Rare pulls feed</div><div class="small">Legendary and rainbow / evil / bloodlust / glitch pulls from the simulator.</div><div class="pt-feed" id="ptFeed" style="margin-top:8px"></div></div>
+  <div class="panel"><div class="ptitle">Rare pulls feed</div><div class="small">Legendary and rainbow / evil / bloodlust / glitch / void pulls from the simulator.</div><div class="pt-feed" id="ptFeed" style="margin-top:8px"></div></div>
  </div>
  <div class="panel">
   <div class="ptitle">Test pack (simulation)</div>
@@ -396,6 +417,7 @@ button.tile{cursor:pointer}
    <label class="dbgck" style="--c:#e01030"><input type="checkbox" data-pfv="evil">EVIL</label>
    <label class="dbgck" style="--c:#c0143c"><input type="checkbox" data-pfv="bloodlust">BLOODLUST</label>
    <label class="dbgck" style="--c:#8d929b"><input type="checkbox" data-pfv="glitch">GLITCH</label>
+   <label class="dbgck" style="--c:#9a9ab0"><input type="checkbox" data-pfv="void">VOID</label>
   </div>
   <div class="small">Force rarity (at least one card each)</div>
   <div class="dbgrow">
@@ -431,6 +453,7 @@ button.tile{cursor:pointer}
     <label class="dbgck" style="--c:#e01030"><input type="checkbox" data-fv="evil">EVIL</label>
     <label class="dbgck" style="--c:#c0143c"><input type="checkbox" data-fv="bloodlust">BLOODLUST</label>
     <label class="dbgck" style="--c:#8d929b"><input type="checkbox" data-fv="glitch">GLITCH</label>
+    <label class="dbgck" style="--c:#9a9ab0"><input type="checkbox" data-fv="void">VOID</label>
    </div>
    <div class="small">Force rarity (at least one card each)</div>
    <div class="dbgrow">
@@ -453,9 +476,9 @@ button.tile{cursor:pointer}
    </div>
    <div class="small" style="margin-top:10px">Legendary pity: <span id="pityTxt"></span></div>
    <div class="pity"><i id="pityBar"></i></div>
-   <div class="small" style="margin-top:8px" id="varsTxt">Variants on any card: Holo 10% · Rainbow 4% · Evil 1% · Bloodlust 0.1% · Glitch 0.001%</div>
+   <div class="small" style="margin-top:8px" id="varsTxt">Variants on any card: Holo 10% · Rainbow 4% · Evil 1% · Bloodlust 0.1% · Glitch 0.1% · Void 0.01%</div>
   </div>
-  <div class="panel"><div class="ptitle" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span>Collection progress</span><select id="pf" class="pf"><option value="any">All cards (any variant)</option><optgroup label="Variant"><option value="normal">Normal</option><option value="holo">Holo</option><option value="rainbow">Rainbow</option><option value="evil">Evil</option><option value="bloodlust">Bloodlust</option><option value="glitch">Glitch</option></optgroup><optgroup label="Rarity"><option value="C">Common</option><option value="R">Rare</option><option value="SR">Super Rare</option><option value="SSR">Legendary</option></optgroup></select></div><div class="bar"><i id="cbar"></i></div><div class="stats" id="stats"></div></div>
+  <div class="panel"><div class="ptitle" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span>Collection progress</span><select id="pf" class="pf"><option value="any">All cards (any variant)</option><optgroup label="Variant"><option value="normal">Normal</option><option value="holo">Holo</option><option value="rainbow">Rainbow</option><option value="evil">Evil</option><option value="bloodlust">Bloodlust</option><option value="glitch">Glitch</option><option value="void">Void</option></optgroup><optgroup label="Rarity"><option value="C">Common</option><option value="R">Rare</option><option value="SR">Super Rare</option><option value="SSR">Legendary</option></optgroup></select></div><div class="bar"><i id="cbar"></i></div><div class="stats" id="stats"></div></div>
   <div class="tabs hide" id="rtabs"><button id="rAll" class="on">All cards</button><button id="rRare">Rare</button></div>
   <div id="results" class="grid"></div>
  </div>
@@ -463,7 +486,7 @@ button.tile{cursor:pointer}
  <div id="tab-col" class="hide">
   <div id="colWho" class="colwho hide"></div>
   <div class="ctl"><input id="q" type="search" placeholder="Search cards..."><select id="fOwn"><option value="">Owned + missing</option><option value="own">Owned only</option><option value="miss">Missing only</option></select><select id="sortSel"><option value="odds:asc">Sort: Rarity (rarest first)</option><option value="odds:desc">Sort: Rarity (most common first)</option><option value="recent:desc">Sort: Recently collected (newest)</option><option value="recent:asc">Sort: Recently collected (oldest)</option><option value="name:asc">Sort: Name (A-Z)</option><option value="name:desc">Sort: Name (Z-A)</option><option value="copies:desc">Sort: Copies (most)</option><option value="copies:asc">Sort: Copies (fewest)</option></select></div>
-  <div class="tabs" id="vtabs"><button data-v="normal" class="on">Normal</button><button data-v="holo">Holo</button><button data-v="rainbow">Rainbow</button><button data-v="evil">Evil</button><button data-v="bloodlust">Bloodlust</button><button data-v="glitch">Glitch</button><button data-v="all">All owned</button></div>
+  <div class="tabs" id="vtabs"><button data-v="normal" class="on">Normal</button><button data-v="holo">Holo</button><button data-v="rainbow">Rainbow</button><button data-v="evil">Evil</button><button data-v="bloodlust">Bloodlust</button><button data-v="glitch">Glitch</button><button data-v="void">Void</button><button data-v="all">All owned</button></div>
   <div class="small" id="progress" style="margin-bottom:10px"></div>
   <div id="collection" class="grid"></div>
  </div>
@@ -532,6 +555,7 @@ button.tile{cursor:pointer}
 </main>
 
 <div id="gstatic"></div>
+<div id="voidfx"><canvas></canvas></div>
 <div id="ov" class="ov hide"><div id="flash"></div><div id="spot"></div><div class="ovin">
  <div id="packwrap"><div id="pack" class="pack"><svg class="eupi" viewBox="0 0 64 64"><use href="#eup"/></svg><div class="pl">TAP TO OPEN</div></div></div>
  <button class="main hide" id="collect">Collect</button>
@@ -555,9 +579,9 @@ const RATES=[["SSR",2],["SR",10],["R",28],["C",60]];
 const NAMES={C:"COMMON",R:"RARE",SR:"SUPER RARE",SSR:"LEGENDARY"};
 const COLORS={C:"var(--C)",R:"var(--R)",SR:"var(--SR)",SSR:"var(--SSR)"};
 let COST=160, HARD_PITY=50;
-const VARS=[["glitch",0.001],["bloodlust",0.1],["evil",1],["rainbow",4],["holo",10]];
-const VNAME={holo:"HOLO",rainbow:"RAINBOW",evil:"EVIL",bloodlust:"BLOODLUST",glitch:"GLITCH"};
-const VCOL={holo:"#4fd8ff",rainbow:"#ff4fd8",evil:"#e01030",bloodlust:"#ff0a2a",glitch:"#d5d9e0"};
+const VARS=[["void",0.01],["glitch",0.1],["bloodlust",0.1],["evil",1],["rainbow",4],["holo",10]];
+const VNAME={holo:"HOLO",rainbow:"RAINBOW",evil:"EVIL",bloodlust:"BLOODLUST",glitch:"GLITCH",void:"VOID"};
+const VCOL={holo:"#4fd8ff",rainbow:"#ff4fd8",evil:"#e01030",bloodlust:"#ff0a2a",glitch:"#d5d9e0",void:"#9a9ab0"};
 const GCH="█▓▒░#@%$?!/\\[]{}|0123456789ΞЖДЯΩ",GZ=["\u0336","\u0337","\u0335","\u0338"];
 function gtext(){let s="";for(const ch of VNAME.glitch){s+=Math.random()<.5?GCH[Math.floor(Math.random()*GCH.length)]:ch;if(Math.random()<.25)s+=GZ[Math.floor(Math.random()*GZ.length)]}return s}
 setInterval(()=>document.querySelectorAll(".v-glitch .vt").forEach(el=>{el.textContent=gtext()}),110);
@@ -696,20 +720,25 @@ const SFX={
  evil(){tone(110,0,.9,'sawtooth',.12,55);tone(116,0,.9,'square',.06,58);noise(0,.5,.12,200)},
  blood(){[0,.4].forEach(t=>{tone(60,t,.18,'sine',.35,40);tone(60,t+.18,.2,'sine',.25,40)});tone(98,0,1.4,'sawtooth',.1,49);tone(104,0,1.4,'sawtooth',.08,52);noise(0,.8,.15,300)},
  glitch(){dtone(70,0,1.3,.3);dtone(520,.05,.9,.18);dnoise(0,1.1,.35);for(let i=0;i<8;i++){const t=.1+i*.11+Math.random()*.04;dnoise(t,.05,.4);dtone(100+Math.random()*1500,t,.14,.2)}},
+ voidSwitch(){dtone(60,0,.5,.3);dnoise(0,.35,.3);tone(1400,0,.3,'sawtooth',.05,80)},
+ voidDrone(d){tone(38,0,d,'sine',.3,30);tone(41,0,d,'sawtooth',.05,33);for(let i=0;i<Math.floor(d*9);i++){const t=Math.random()*d;dnoise(t,.04+Math.random()*.08,.22);if(Math.random()<.5)dtone(80+Math.random()*2200,t,.06+Math.random()*.1,.16)}tone(300,d*.55,d*.45,'sine',.09,2600)},
+ voidHit(){tone(45,0,1.6,'sine',.5,28);tone(110,.02,1.4,'sawtooth',.12,40);noise(0,.9,.3,3000);dnoise(0,.3,.3);tone(2400,0,1.2,'sine',.08,1800)},
  charge(d,g){if(g){dtone(55,0,d,.12);dnoise(0,d,.12)}else{tone(160,0,d,'sawtooth',.06,900);tone(320,0,d,'sine',.08,1800);noise(0,d,.1,1200)}},
  rareHit(r){const n=r==='SSR'?[523,659,784,1047,1319,1568,2093]:[523,659,784,1047];n.forEach((f,i)=>tone(f,i*.06,.7,'triangle',.11));tone(70,0,.5,'sine',.35,38);noise(0,.4,.18,1800)},
  collect(){tone(988,0,.1,'square',.08);tone(1319,.09,.35,'square',.08)}
 };
-function isRare(x){return x.card.rarity==="SR"||x.card.rarity==="SSR"||["rainbow","evil","bloodlust","glitch"].includes(x.v)}
+function isRare(x){return x.card.rarity==="SR"||x.card.rarity==="SSR"||["rainbow","evil","bloodlust","glitch","void"].includes(x.v)}
 function rareSound(x){
- if(x.v==="glitch")SFX.glitch();
+ if(x.v==="void")SFX.voidHit();
+ else if(x.v==="glitch")SFX.glitch();
  else if(x.v==="bloodlust")SFX.blood();
  else if(x.v==="evil")SFX.evil();
  else if(x.v==="rainbow"){SFX.rareHit("SSR");SFX.rainbow()}
  else SFX.rareHit(x.card.rarity);
 }
 function flipSound(x,i){
- if(x.v==='glitch'){SFX.glitch();glitchScreen()}
+ if(x.v==='void')SFX.voidHit();
+ else if(x.v==='glitch'){SFX.glitch();glitchScreen()}
  else if(x.v==='bloodlust')SFX.blood();
  else if(x.v==='evil')SFX.evil();
  else if(x.v==='rainbow'){if(i<10)SFX.rainbow()}
@@ -755,7 +784,7 @@ function openAnim(res){
  const rank=["C","R","SR","SSR"];
  const best=res.reduce((b,x)=>rank.indexOf(x.card.rarity)>rank.indexOf(b)?x.card.rarity:b,"C");
  const pk=$("pack");
- const bv=["glitch","bloodlust","evil","rainbow","holo"].find(k=>res.some(x=>x.v===k));
+ const bv0=["void","glitch","bloodlust","evil","rainbow","holo"].find(k=>res.some(x=>x.v===k)),bv=bv0==="void"?["bloodlust","evil","rainbow","holo"][Math.floor(Math.random()*4)]:bv0;
  pk.style.setProperty("--g",bv?VCOL[bv]:COLORS[best]);
  pk.className="pack";
  $("packwrap").classList.remove("hide");
@@ -790,7 +819,103 @@ $("pack").onclick=()=>{
 let RT=[];function T(fn,ms){RT.push(setTimeout(fn,ms))}
 function follow(el){const o=$("ov"),r=el.getBoundingClientRect(),over=r.bottom-(innerHeight-24);if(over>0)o.scrollTo({top:o.scrollTop+over+r.height*.5,behavior:"smooth"})}
 function flashIt(){const f=$("flash");f.classList.remove("go");void f.offsetWidth;f.classList.add("go")}
+// ===== VOID reveal: fake rarity glow -> grey -> glitch -> black screen + glitching star -> white flash =====
+const VFAKE=["bloodlust","evil","rainbow","holo","SSR","SR"];
+let VX=null;
+function voidStop(){if(VX){cancelAnimationFrame(VX.raf);VX=null}$("voidfx").classList.remove("on","fade")}
+function voidStar(g,cx,cy,R){g.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?R*.45:R;g.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r)}g.closePath()}
+function voidRun(dur,onWhite){
+ voidStop();
+ const o=$("voidfx"),cv=o.firstElementChild,g=cv.getContext("2d");
+ const W=cv.width=Math.max(120,Math.ceil(innerWidth/2)),H=cv.height=Math.max(160,Math.ceil(innerHeight/2));
+ const sc=document.createElement("canvas");sc.width=W;sc.height=H;const s=sc.getContext("2d");
+ const nw=Math.ceil(W/2),nh=Math.ceil(H/2),nc=document.createElement("canvas");nc.width=nw;nc.height=nh;
+ const n=nc.getContext("2d"),img=n.createImageData(nw,nh),d32=new Uint32Array(img.data.buffer);
+ const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+ const cx=W/2,cy=H/2,m=Math.min(W,H),R0=m*.13,INTRO=450,END=420;
+ const st={x:0,y:0,sz:1};let t0=performance.now(),fired=false,fadeT=0;
+ const stat=()=>{for(let i=0;i<d32.length;i++){const v=(Math.random()*256)|0;d32[i]=0xff000000|(v<<16)|(v<<8)|v}n.putImageData(img,0,0);g.imageSmoothingEnabled=false};
+ o.classList.remove("fade");o.classList.add("on");
+ function frame(now){
+  if(!VX)return;
+  const t=now-t0;
+  g.globalCompositeOperation="source-over";g.globalAlpha=1;
+  if(fired){
+   g.fillStyle="#fff";g.fillRect(0,0,W,H);
+   if(now-fadeT>140)o.classList.add("fade");
+   if(now-fadeT>1150){voidStop();return}
+   VX.raf=requestAnimationFrame(frame);return;
+  }
+  g.fillStyle="#000";g.fillRect(0,0,W,H);
+  if(t<INTRO){
+   // the screen glitches out and drops to black
+   const k=t/INTRO;
+   if(!calm&&Math.random()<.65*(1-k)+.12){stat();g.globalAlpha=.5+Math.random()*.45;g.drawImage(nc,0,0,W,H);g.globalAlpha=1}
+   if(!calm)for(let i=0;i<4;i++){g.fillStyle=Math.random()<.5?"#fff":"#888";g.globalAlpha=.2+Math.random()*.5;g.fillRect(0,Math.random()*H,W,2+Math.random()*H*.08)}
+   g.globalAlpha=1;
+  }else{
+   const k=Math.min(1,(t-INTRO)/(dur-INTRO-END));
+   // tv static, then a black vignette so it only lives around the star
+   stat();g.globalAlpha=.5+.4*k;g.drawImage(nc,0,0,W,H);g.globalAlpha=1;
+   const r1=m*(.55+.25*k)*(1+(calm?0:(Math.random()-.5)*.14));
+   const gr=g.createRadialGradient(cx,cy,0,cx,cy,r1);
+   gr.addColorStop(0,"rgba(0,0,0,0)");gr.addColorStop(.45,"rgba(0,0,0,.5)");gr.addColorStop(1,"#000");
+   g.fillStyle=gr;g.fillRect(0,0,W,H);
+   // the star jumps around
+   if(!calm){
+    if(Math.random()<.28+.3*k){const spread=(Math.random()<.1?1.1:.45)*m*(.5+k);st.x=(Math.random()-.5)*spread;st.y=(Math.random()-.5)*spread;st.sz=.55+Math.random()*(1+k*.8)}
+    else{st.x+=(Math.random()-.5)*3;st.y+=(Math.random()-.5)*3}
+   }else{st.x=0;st.y=0;st.sz=1+k*.5}
+   const R=R0*st.sz,X=cx+st.x,Y=cy+st.y,ch=calm?2:2+Math.random()*7*(.4+k);
+   s.setTransform(1,0,0,1,0,0);s.clearRect(0,0,W,H);s.globalCompositeOperation="lighter";
+   if(!calm&&Math.random()<.5){s.globalAlpha=.28;s.shadowBlur=0;voidStar(s,cx+(Math.random()-.5)*m*.8,cy+(Math.random()-.5)*m*.8,R*(.5+Math.random()));s.fillStyle="#aaa";s.fill()}
+   s.shadowColor="#fff";s.shadowBlur=R*.9;
+   s.globalAlpha=.7;voidStar(s,X-ch,Y,R);s.fillStyle="#ff3050";s.fill();
+   voidStar(s,X+ch,Y,R);s.fillStyle="#30e0ff";s.fill();
+   s.globalAlpha=1;s.shadowBlur=R*1.4;voidStar(s,X,Y,R);s.fillStyle="#e9e9f2";s.fill();
+   s.shadowBlur=0;
+   // slice the star layer into strips and shove some sideways
+   for(let y=0;y<H;){const h=Math.min(H-y,Math.max(2,Math.floor(Math.random()*H*.09)));const dx=(!calm&&Math.random()<.22+.25*k)?(Math.random()-.5)*m*.5*(.3+k):0;g.drawImage(sc,0,y,W,h,dx,y,W,h);y+=h}
+   if(!calm&&Math.random()<.07){g.globalCompositeOperation="difference";g.fillStyle="#fff";g.fillRect(0,Math.random()*H,W,4+Math.random()*H*.1);g.globalCompositeOperation="source-over"}
+   g.fillStyle="rgba(0,0,0,.4)";for(let y=0;y<H;y+=2)g.fillRect(0,y,W,1);
+   if(t>dur-END){const a=Math.min(1,(t-(dur-END))/END);g.fillStyle="rgba(255,255,255,"+a*a+")";g.fillRect(0,0,W,H)}
+  }
+  if(t>=dur){fired=true;fadeT=now;g.fillStyle="#fff";g.fillRect(0,0,W,H);onWhite()}
+  if(VX)VX.raf=requestAnimationFrame(frame);
+ }
+ VX={raf:requestAnimationFrame(frame)};
+}
+function voidSpotlight(el,x,t0){
+ const fk=VFAKE[Math.floor(Math.random()*VFAKE.length)];
+ const fc=VCOL[fk]||COLORS[fk],GREY="#8a8d96",sh=1100,DUR=3800,hold=2600,sp=$("spot");
+ el.dataset.oc=el.style.getPropertyValue("--c");
+ T(()=>{
+  // opens like a normal pull with the glow of some other rarity
+  sp.style.setProperty("--sc",fc);sp.classList.add("on");
+  el.style.setProperty("--c",fc);
+  el.classList.add("lift");el.dataset.gv=["rainbow","evil","bloodlust"].includes(fk)?fk:"";
+  const o0=el.getBoundingClientRect();if(o0.top<0||o0.bottom>innerHeight)$("ov").scrollTop+=o0.top+o0.height/2-innerHeight/2;
+  const r=el.getBoundingClientRect(),vw=innerWidth,vh=innerHeight;
+  const sz=Math.max(1.3,Math.min(2.8,vh*.6/r.height,vw*.8/r.width));
+  el.style.transform=`translate(${vw/2-(r.left+r.width/2)}px,${vh/2-(r.top+r.height/2)}px) scale(${sz})`;
+  SFX.charge((800+sh)/1000,false);
+ },t0);
+ T(()=>{el.style.setProperty("--sd",sh+"ms");el.classList.add("shk")},t0+800);
+ // just before the flip the glow drains to grey and the screen glitches
+ T(()=>{el.dataset.gv="voidgrey";el.style.setProperty("--c",GREY);sp.style.setProperty("--sc",GREY);SFX.voidSwitch();glitchScreen()},t0+800+sh-420);
+ T(()=>{
+  el.classList.remove("shk");SFX.voidDrone(DUR/1000);
+  voidRun(DUR,()=>{
+   el.dataset.gv="void";el.style.setProperty("--c",VCOL.void);sp.style.setProperty("--sc","#2a1440");
+   el.classList.add("on");SFX.voidHit();
+   T(()=>{el.style.transform="";sp.classList.remove("on")},hold);
+   T(()=>el.classList.remove("lift"),hold+750);
+  });
+ },t0+800+sh);
+ return 800+sh+DUR+hold+800;
+}
 function spotlight(el,x,t0){
+ if(x.v==="void")return voidSpotlight(el,x,t0);
  const gl=x.v==="glitch",big=gl||x.card.rarity==="SSR"||["evil","bloodlust","rainbow"].includes(x.v);
  const sh=gl?1400:big?1000:700,hold=gl?1900:1300;
  const col=x.v!=="normal"?VCOL[x.v]:COLORS[x.card.rarity];
@@ -809,13 +934,13 @@ function spotlight(el,x,t0){
  T(()=>el.classList.remove("lift"),t0+800+sh+hold+750);
  return 800+sh+hold+800;
 }
-function skipReveal(){RT.forEach(clearTimeout);RT=[];$("spot").classList.remove("on");$("ov").classList.remove("lock");
- [...$("reveal").children].forEach(el=>{el.classList.remove("shk","lift");el.style.transform="";el.classList.add("on")});
+function skipReveal(){RT.forEach(clearTimeout);RT=[];voidStop();$("spot").classList.remove("on");$("ov").classList.remove("lock");
+ [...$("reveal").children].forEach(el=>{el.classList.remove("shk","lift");el.style.transform="";if(el.dataset.oc)el.style.setProperty("--c",el.dataset.oc);el.classList.add("on")});
  $("collect").classList.remove("hide");
 };
-$("reveal").onclick=$("spot").onclick=skipReveal;
+$("reveal").onclick=$("spot").onclick=$("voidfx").onclick=skipReveal;
 $("ov").addEventListener("wheel",e=>{if($("ov").classList.contains("lock"))e.preventDefault()},{passive:false});
-$("collect").onclick=()=>{RT.forEach(clearTimeout);RT=[];$("spot").classList.remove("on");
+$("collect").onclick=()=>{RT.forEach(clearTimeout);RT=[];voidStop();$("spot").classList.remove("on");
  $("ov").classList.add("hide");busy=false;
  lastPull=pending;showPull("all");
  render();
@@ -1001,7 +1126,7 @@ document.querySelectorAll("#vtabs button").forEach(b=>b.onclick=()=>{CV=b.datase
 const PTD={r:{},v:{},pity:HARD_PITY,s:PACKMS/1000,m:MAXP};
 RATES.forEach(a=>PTD.r[a[0]]=a[1]);VARS.forEach(a=>PTD.v[a[0]]=a[1]);
 const PT_R={...PTD.r},PT_V={...PTD.v};let PT_P=PTD.pity,PT_S=PTD.s,PT_M=PTD.m;
-const PTK=["SSR","SR","R","C"],PTVK=["glitch","bloodlust","evil","rainbow","holo"];
+const PTK=["SSR","SR","R","C"],PTVK=["void","glitch","bloodlust","evil","rainbow","holo"];
 const ptfmt=x=>String(+x.toFixed(x<0.01?4:x<1?3:2));
 function ptTuneHTML(){
  let h='<div class="pt-sub">RARITY WEIGHTS (auto-normalised to 100%)</div>';
@@ -1024,7 +1149,7 @@ function ptApply(){
  for(const k of PTVK){const e=document.querySelector(`[data-vv="${k}"]`);if(e)e.textContent=ptfmt(VARS.find(a=>a[0]===k)[1])+"%"}
  const PN={C:"Common",R:"Rare",SR:"Super Rare",SSR:"Legendary"};
  $("ratesBox").innerHTML=["C","R","SR","SSR"].map(k=>`<span style="--c:${COLORS[k]}"><b>${PN[k]}</b> ${ptfmt(RATES.find(a=>a[0]===k)[1])}%</span>`).join("");
- $("varsTxt").textContent="Variants on any card: "+["holo","rainbow","evil","bloodlust","glitch"].map(k=>VNAME[k][0]+VNAME[k].slice(1).toLowerCase()+" "+ptfmt(VARS.find(a=>a[0]===k)[1])+"%").join(" \u00b7 ");
+ $("varsTxt").textContent="Variants on any card: "+["holo","rainbow","evil","bloodlust","glitch","void"].map(k=>VNAME[k][0]+VNAME[k].slice(1).toLowerCase()+" "+ptfmt(VARS.find(a=>a[0]===k)[1])+"%").join(" \u00b7 ");
  render();ptRender();
 }
 function ptBuild(){
@@ -1044,8 +1169,8 @@ $("ptReset").onclick=()=>{Object.assign(PT_R,PTD.r);Object.assign(PT_V,PTD.v);PT
 
 // simulator (sandbox state, separate from S)
 let PTS=null,PTT=null;
-const PTVS=["normal","holo","rainbow","evil","bloodlust","glitch"],PTMS=[25,50,75,90,100];
-function ptNew(){PTS={packs:0,cards:0,rar:{C:0,R:0,SR:0,SSR:0},vr:{normal:0,holo:0,rainbow:0,evil:0,bloodlust:0,glitch:0},pity:0,forced:0,gap:0,gapSum:0,gapN:0,maxGap:0,ownC:new Set(),ownK:new Set(),ms:{},feed:[]}}
+const PTVS=["normal","holo","rainbow","evil","bloodlust","glitch","void"],PTMS=[25,50,75,90,100];
+function ptNew(){PTS={packs:0,cards:0,rar:{C:0,R:0,SR:0,SSR:0},vr:{normal:0,holo:0,rainbow:0,evil:0,bloodlust:0,glitch:0,void:0},pity:0,forced:0,gap:0,gapSum:0,gapN:0,maxGap:0,ownC:new Set(),ownK:new Set(),ms:{},feed:[]}}
 function ptRoll(){
  const forced=PTS.pity>=HARD_PITY-1;let rar="C";
  if(forced)rar="SSR";else{let r=Math.random()*100,acc=0;for(const [k,w] of RATES){acc+=w;if(r<acc){rar=k;break}}}
@@ -1174,7 +1299,7 @@ function dcSignIn(){
 const TR={offers:[],give:{},want:{},sub:"browse",armed:"",only:false,qg:"",qw:"",sig:"",j:"",tick:0,loaded:false,err:"",working:false,
  players:[],playersT:0,playersErr:"",whoQ:"",hi:0,open:false,target:null,theirOwned:null,theirErr:"",
  pending:[],gone:{},fresh:{},stamp:0,polling:false};
-const TKEY=/^[A-Za-z0-9_-]{1,40}(:(holo|rainbow|evil|bloodlust|glitch))?$/;
+const TKEY=/^[A-Za-z0-9_-]{1,40}(:(holo|rainbow|evil|bloodlust|glitch|void))?$/;
 const TORD={SSR:0,SR:1,R:2,C:3};
 const trTok=()=>{try{return sessionStorage.getItem("gacha-dctoken")||""}catch(e){return ""}};
 const trMe=()=>DCU&&DCU.id?String(DCU.id):"";
@@ -1784,7 +1909,7 @@ function prCollHTML(){
  const list=[];
  for(const k in PR.coll){const [id,v="normal"]=k.split(":");if(PR.cv!=="all"&&v!==PR.cv)continue;const card=CARDS.find(c=>c.id===id);if(card)list.push({card,v,count:PR.coll[k]})}
  list.sort((a,b)=>(TORD[a.card.rarity]-TORD[b.card.rarity])||String(a.card.name).localeCompare(String(b.card.name)));
- const tabs=["all","normal","holo","rainbow","evil","bloodlust","glitch"].map(v=>`<button data-pv="${v}"${PR.cv===v?' class="on"':""}>${v==="all"?"All":v==="normal"?"Normal":VNAME[v]}</button>`).join("");
+ const tabs=["all","normal","holo","rainbow","evil","bloodlust","glitch","void"].map(v=>`<button data-pv="${v}"${PR.cv===v?' class="on"':""}>${v==="all"?"All":v==="normal"?"Normal":VNAME[v]}</button>`).join("");
  return `<h3 style="margin:18px 0 8px">Collection (${lbFmt(list.length)})</h3><div class="tabs">${tabs}</div><div class="grid" style="margin-top:12px">${list.slice(0,PR.n).map(x=>cardHTML(x.card,{v:x.v,count:x.count})).join("")||'<div class="small">Nothing here.</div>'}</div>${list.length>PR.n?'<div class="tbar"><button data-pm="1">Show more</button></div>':""}`;
 }
 $("tab-prof").addEventListener("click",e=>{const v=e.target.closest("[data-pv]");if(v){PR.cv=v.dataset.pv;PR.n=120;prRender();return}if(e.target.closest("[data-pm]")){PR.n+=120;prRender();return}const b=e.target.closest("[data-p]");if(!b)return;const p=b.dataset.p;if(p==="edit"){PR.editing=!PR.editing;prRender()}else if(p==="save")peSave();else if(p==="wipe")prWipe();else if(p==="coll"){if(PR.d&&PR.d.self)tab(2);else prColl()}else if(p==="lb")tab(7)});
@@ -1841,7 +1966,7 @@ const trFNew=()=>({v:{},r:{},dup:false,nh:false,nt:false});
 TR.fg=trFNew();TR.fw=trFNew();
 function trFiltHTML(s){
  const cb=(g,k,l)=>`<label class="trchk"><input type="checkbox" data-f="${s}" data-fg="${g}" data-fk="${k}"> ${l}</label>`;
- const vars=[["normal","Normal"],["holo","Holo"],["rainbow","Rainbow"],["evil","Evil"],["bloodlust","Bloodlust"],["glitch","Glitch"]].map(x=>cb("v",x[0],x[1])).join("");
+ const vars=[["normal","Normal"],["holo","Holo"],["rainbow","Rainbow"],["evil","Evil"],["bloodlust","Bloodlust"],["glitch","Glitch"],["void","Void"]].map(x=>cb("v",x[0],x[1])).join("");
  const rars=[["C","Common"],["R","Rare"],["SR","Super Rare"],["SSR","Legendary"]].map(x=>cb("r",x[0],x[1])).join("");
  const ex=s==="g"?cb("o","dup","Dupes only")+cb("o","nt","Cards they don't have"):cb("o","dup","Dupes only")+cb("o","nh","Cards I don't have");
  return `<details class="trf"><summary>Filters<span class="small" data-fc="${s}"></span></summary><div class="trfg"><div>${vars}</div><div>${rars}</div><div>${ex}</div></div></details>`;
