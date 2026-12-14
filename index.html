@@ -809,15 +809,15 @@ function packUI(){
  $("ring").style.setProperty("--p",full?100:(PACKMS/1000-left)/(PACKMS/1000)*100);
  $("ringT").textContent=full?"FULL":Math.floor(left/60)+":"+String(left%60).padStart(2,"0");
  $("navPacks").textContent="🎁 "+S.packs+" / "+MAXP;
- const ready=!DCU||(SAVE&&SAVE.ready);
+ const ready=!SAVE.uid||SAVE.ready;
  $("openPack").disabled=S.packs<1||busy||!ready;
  $("openAll").disabled=S.packs<1||busy||!ready;
  if(!ready)$("packInfo").textContent="Syncing your save…";
  $("openAll").textContent="Open all ("+S.packs+")";
 }
 setInterval(packUI,1000);
-$("openPack").onclick=()=>{if(busy||S.packs<1||(DCU&&!(SAVE&&SAVE.ready)))return;S.packs--;roll(PACKN,false)};
-$("openAll").onclick=()=>{if(busy||S.packs<1||(DCU&&!(SAVE&&SAVE.ready)))return;const n=S.packs;S.packs=0;roll(n*PACKN,false)};
+$("openPack").onclick=()=>{if(busy||S.packs<1||(SAVE.uid&&!SAVE.ready))return;S.packs--;roll(PACKN,false)};
+$("openAll").onclick=()=>{if(busy||S.packs<1||(SAVE.uid&&!SAVE.ready))return;const n=S.packs;S.packs=0;roll(n*PACKN,false)};
 function openAnim(res){
  busy=true;pending=res;
  const rank=["C","R","SR","SSR","MYTH","EXO"];
@@ -1808,7 +1808,7 @@ $("tab-trade").addEventListener("keydown",e=>{
 document.addEventListener("click",e=>{if(TR.open&&!e.target.closest("#trCombo")){TR.open=false;trComboRender()}});
 {const _tt=tab;tab=function(n){_tt(n);const on=n===6;$("tab-trade").classList.toggle("hide",!on);$("tTrade").classList.toggle("on",on);if(on)trEnter()}}
 $("tTrade").onclick=()=>tab(6);
-{const _da=dcApply;dcApply=function(){_da();trBadge();trRender();if(DCU){saveInit().catch(()=>{});trPoll(true)}}}
+{const _da=dcApply;dcApply=function(){if(DCU)saveInit().catch(()=>{});_da();trBadge();trRender();if(DCU)trPoll(true)}}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)trPoll(true)});
 setInterval(trPoll,15000);
 setInterval(trStampTxt,5000);
