@@ -277,6 +277,22 @@ body:not(.isadmin) #tPt,body:not(.isadmin) #t4,body:not(.isadmin) #t5,body:not(.
 .lbrow .lbv small{display:block;font-weight:400;font-size:.68rem;color:var(--muted)}
 .lbgap{text-align:center;color:var(--muted);margin:2px 0 8px}
 
+.acct .ah .gear{margin-left:auto;padding:4px 8px;border-color:transparent;background:none}
+.acct .am{border-top:1px solid var(--line);padding-top:8px}
+.lbrow{cursor:pointer}
+body.rm *,body.rm *::before,body.rm *::after{animation:none!important;transition:none!important}
+.pbanner{height:150px;border-radius:16px 16px 0 0;position:relative;background:#3a2a44}
+.pbanner small{position:absolute;left:12px;top:10px;padding:2px 8px;border-radius:10px;background:rgba(0,0,0,.45);font-size:.7rem;font-weight:700}
+.pbar{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;padding:0 16px 14px;margin-top:-36px;border:1px solid var(--line);border-top:0;border-radius:0 0 16px 16px;background:rgba(10,18,36,.85)}
+.pbar .pav{width:84px;height:84px;border-radius:18px;border:4px solid #0a1224;background:#10182b;object-fit:cover}
+.pbar .pm{flex:1;min-width:160px}.pbar .pm h2{margin:0;font-size:1.6rem;overflow-wrap:anywhere}.pbar .pm p{margin:4px 0 0;color:var(--muted)}
+.prank{padding:6px 10px;border:1px solid var(--line);border-radius:10px;text-align:center;font-weight:800}.prank small{display:block;font-size:.6rem;color:var(--muted);letter-spacing:.08em}
+.pstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:14px}
+.pstats div{padding:12px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.03)}.pstats b{display:block;font-size:1.3rem}.pstats span{font-size:.75rem;color:var(--muted)}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.scard{padding:16px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03);display:flex;flex-direction:column;gap:10px}
+.scard h3{margin:0}.scard textarea{width:100%;min-height:80px;box-sizing:border-box}
+.crow{display:flex;align-items:center;gap:10px;font-size:.85rem;color:var(--muted)}.crow input[type=color]{width:44px;height:30px;padding:0;border:1px solid var(--line);background:none}
 /* ---- Trading ---- */
 .trsign{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;padding:10px 12px;border:1px dashed var(--line);border-radius:12px}
 .trsign.hide{display:none}
@@ -463,6 +479,8 @@ button.tile{cursor:pointer}
  </div>
 
  
+ <div id="tab-prof" class="hide"><div id="profBody"></div></div>
+ <div id="tab-set" class="hide"><h2 style="margin:0 0 12px">Settings</h2><div id="setBody"></div></div>
  <div id="tab-lb" class="hide">
   <div class="small" style="margin-bottom:10px">Top collectors. Score: 1 point per Common, 3 per Rare, 10 per Super Rare, 30 per Legendary. Each variant counts separately. Players appear once they sign in with Discord and their collection syncs.</div>
   <div class="tabs" id="lbSub"><button data-by="score" class="on">Score</button><button data-by="unique">Collected</button><button data-by="ssr">Legendary</button><button data-by="packs">Packs opened</button></div>
@@ -1486,7 +1504,8 @@ const lbAv=a=>/^https:\/\/cdn\.discordapp\.com\/avatars\//.test(a||"")?a:"";
 function lbStats(){
  const rar={C:0,R:0,SR:0,SSR:0},byId=new Map(CARDS.map(c=>[c.id,c.rarity]));
  for(const k in S.owned){if(!(S.owned[k]>0))continue;const r=byId.get(k.split(":")[0]);if(r in rar)rar[r]++}
- return {rar,packs:Math.floor(S.opened||0)};
+ const bs=new Set(),hs=new Set();for(const k in S.owned){if(!(S.owned[k]>0))continue;const p=k.split(":");if(byId.has(p[0])){bs.add(p[0]);if(p[1]==="holo")hs.add(p[0])}}
+ return {rar,packs:Math.floor(S.opened||0),base:bs.size,holo:hs.size,pool:CARDS.length};
 }
 const lbScore=st=>st.rar.C*LBW.C+st.rar.R*LBW.R+st.rar.SR*LBW.SR+st.rar.SSR*LBW.SSR;
 function trSigNow(){return JSON.stringify(trServerOwned())+"|"+(S.tradeDone||[]).length+"|"+JSON.stringify(lbStats())}
@@ -1522,7 +1541,7 @@ async function lbLoad(){
 }
 function lbRow(r,mine,by){
  const medal=["🥇","🥈","🥉"][r.rank-1],sub=by==="score"?lbFmt(r.unique)+" cards · "+lbFmt(r.ssr)+" legendary":lbFmt(r.score)+" pts";
- return `<div class="lbrow${mine?" me":""}"><span class="lbr${medal?" top":""}">${medal||(r.rank?"#"+r.rank:"")}</span><span class="lbn">${r.avatar?`<img alt="" src="${esc(r.avatar)}">`:""}<span><b>${esc(r.name)}${mine?" (you)":""}</b><small>@${esc(r.username)}</small></span></span><span class="lbv">${lbFmt(r[by])}<small>${sub}</small></span></div>`;
+ return `<div class="lbrow${mine?" me":""}" data-pid="${esc(r.id)}"><span class="lbr${medal?" top":""}">${medal||(r.rank?"#"+r.rank:"")}</span><span class="lbn">${r.avatar?`<img alt="" src="${esc(r.avatar)}">`:""}<span><b>${esc(r.name)}${mine?" (you)":""}</b><small>@${esc(r.username)}</small></span></span><span class="lbv">${lbFmt(r[by])}<small>${sub}</small></span></div>`;
 }
 function lbRender(){
  const body=$("lbBody");if(!body)return;
@@ -1563,12 +1582,9 @@ function acctPlace(){
 }
 function acctRender(){
  if(!acctOpen||!DCU)return;
- const st=lbStats(),score=lbScore(st),cards=Object.keys(S.owned).filter(k=>S.owned[k]>0).length;
- const rank=ACCTD.hidden?"Hidden":ACCTD.rank?"#"+lbFmt(ACCTD.rank):"–",av=lbAv(DCU.avatar);
- ACCT.innerHTML=`<div class="ah">${av?`<img alt="" src="${esc(av)}">`:""}<div class="nm"><b>${esc(String(DCU.name||DCU.username))}${dcIsAdmin()?' <span class="adminBadge">ADMIN</span>':""}</b><small>@${esc(String(DCU.username))}</small></div></div>`
- +`<div class="ast"><div><b>${rank}</b><span>Leaderboard rank</span></div><div><b>${lbFmt(score)}</b><span>Score</span></div><div><b>${lbFmt(cards)}</b><span>Cards collected</span></div><div><b>${lbFmt(st.packs)}</b><span>Packs opened</span></div></div>`
- +`<label class="opt"><input type="checkbox" data-a="hide"${ACCTD.hidden?" checked":""}>Hide me from the leaderboard</label>`
- +`<div class="am"><button type="button" data-a="lb">View leaderboard</button><button type="button" data-a="trade">My trades</button><button type="button" data-a="out">Sign out</button></div>`;
+ const av=lbAv(DCU.avatar);
+ ACCT.innerHTML=`<div class="ah">${av?`<img alt="" src="${esc(av)}">`:""}<div class="nm"><b>${esc(String(DCU.name||DCU.username))}${dcIsAdmin()?' <span class="adminBadge">ADMIN</span>':""}</b><small>${S.packs} / ${MAXP} packs</small></div><button type="button" class="gear" data-a="settings" aria-label="Settings">⚙</button></div>`
+ +`<div class="am"><button type="button" data-a="profile">Profile</button><button type="button" data-a="out" style="color:#ff7a7a">Log out</button></div>`;
 }
 async function acctLoad(){
  try{await lbPush();lbApplyScore(await trApi("GET","/leaderboard?by=score"))}catch(e){}
@@ -1597,8 +1613,8 @@ $("dcBtn").onclick=()=>{if(!DCU){dcSignIn();return}acctOpen?acctClose():acctOpen
 ACCT.addEventListener("click",e=>{
  const b=e.target.closest("[data-a]");if(!b||b.type==="checkbox")return;
  const a=b.dataset.a;
- if(a==="lb"){acctClose();tab(7)}
- else if(a==="trade"){acctClose();tab(6)}
+ if(a==="profile"){acctClose();prOpen(trMe())}
+ else if(a==="settings"){acctClose();tab(10)}
  else if(a==="out")acctSignOut();
 });
 ACCT.addEventListener("change",e=>{if(e.target.dataset&&e.target.dataset.a==="hide")acctHide(e.target.checked)});
@@ -1613,6 +1629,79 @@ addEventListener("resize",()=>{if(acctOpen)acctPlace()});
  lbRender();acctRender();
 }}
 dcApply();
+
+
+// ===== profiles + settings =====
+const PR={id:"",d:null,err:""};
+const HEXC=/^#[0-9a-fA-F]{6}$/,okc=v=>HEXC.test(v||"")?v:"";
+function nameStyle(d){const a=okc(d.nc1),b=okc(d.nc2);return a&&b?`background:linear-gradient(90deg,${a},${b});-webkit-background-clip:text;background-clip:text;color:transparent`:a?`color:${a}`:""}
+function bannerStyle(d){const a=okc(d.b1)||"#3a2a44",b=okc(d.b2);return `background:${b?`linear-gradient(135deg,${a},${b})`:a}`}
+function prOpen(id){PR.id=id;PR.d=null;PR.err="";tab(8)}
+async function prLoad(){
+ const id=PR.id;
+ try{const d=await trApi("GET","/profile/"+id);if(PR.id===id){PR.d=d;PR.err=""}}catch(e){if(PR.id===id){PR.d=null;PR.err=e.message}}
+ prRender();
+}
+function prRender(){
+ const el=$("profBody");if(!el)return;
+ const d=PR.d;
+ if(!d){el.innerHTML=`<div class="small">${PR.err?esc(String(PR.err)):"Loading…"}</div>`;return}
+ const s=d.stats,pc=s.pool?(s.base/s.pool*100).toFixed(2):"0.00",hp=s.pool?(s.holo/s.pool*100).toFixed(2):"0.00",av=lbAv(d.avatar);
+ const joined=d.joined?new Date(d.joined).toLocaleDateString([],{year:"numeric",month:"short",day:"numeric"}):"";
+ el.innerHTML=`<div class="pbanner" style="${bannerStyle(d)}">${joined?`<small>Joined ${esc(joined)}</small>`:""}</div>
+ <div class="pbar">${av?`<img class="pav" alt="" src="${esc(av)}">`:'<div class="pav"></div>'}<div class="pm"><h2 style="${nameStyle(d)}">${esc(String(d.name))}</h2><p>@${esc(String(d.username))}${d.bio?" · "+esc(String(d.bio)):""}</p></div>
+ <div class="prank"><span>${d.rank?"#"+lbFmt(d.rank):"–"}</span><small>RANK</small></div>
+ ${d.self?'<button type="button" data-p="settings">Customize</button><button type="button" data-p="coll">View collection</button>':'<button type="button" data-p="lb">Back to leaderboard</button>'}</div>
+ <div class="pstats"><div><b>${lbFmt(s.score)}</b><span>Points</span></div><div><b>${pc}%</b><span>Completion (${lbFmt(s.base)} / ${lbFmt(s.pool)})</span></div><div><b>${lbFmt(s.total)}</b><span>Cards owned</span></div><div><b>${hp}%</b><span>Holo (${lbFmt(s.holo)} / ${lbFmt(s.pool)})</span></div><div><b>${lbFmt(s.packs)}</b><span>Packs opened</span></div></div>`;
+}
+$("tab-prof").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(!b)return;const p=b.dataset.p;if(p==="settings")tab(10);else if(p==="coll")tab(2);else if(p==="lb")tab(7)});
+$("lbBody").addEventListener("click",e=>{const r=e.target.closest("[data-pid]");if(r&&r.dataset.pid)prOpen(r.dataset.pid)});
+{const _tp=tab;tab=function(n){_tp(n);const on=n===8;$("tab-prof").classList.toggle("hide",!on);if(on){if(!PR.id)PR.id=trMe();prRender();prLoad()}}}
+
+const SET={d:null};
+let rmOn=false;try{rmOn=localStorage.getItem("gacha-rm")==="1"}catch(e){}
+document.body.classList.toggle("rm",rmOn);
+function setRender(){
+ const el=$("setBody");if(!el)return;
+ if(!DCU){el.innerHTML='<div class="trsign"><span>Sign in with Discord to customize your account.</span><button class="main" data-s="signin">Sign in with Discord</button></div>';return}
+ const d=SET.d||{},c=(v,f)=>okc(v)||f;
+ el.innerHTML=`<div class="sgrid"><div class="scard"><h3>Profile</h3>
+ <label class="small">Bio (max 160)</label><textarea id="sBio" maxlength="160">${esc(String(d.bio||""))}</textarea>
+ <div class="small">Your name and picture come from Discord.</div>
+ <h3>Colors and banner</h3>
+ <div class="crow"><input type="color" id="sB1" value="${c(d.b1,"#3a2a44")}"> Banner color <input type="color" id="sB2" value="${c(d.b2,c(d.b1,"#3a2a44"))}"> second color</div>
+ <div class="crow"><input type="color" id="sN1" value="${c(d.nc1,"#ffffff")}"> Name color <input type="color" id="sN2" value="${c(d.nc2,c(d.nc1,"#ffffff"))}"> second color</div>
+ <div class="crow"><label><input type="checkbox" id="sGrad"${d.b2&&d.b2!==d.b1?" checked":""}> Banner gradient</label><label><input type="checkbox" id="sNGrad"${d.nc2&&d.nc2!==d.nc1?" checked":""}> Name gradient</label></div>
+ <div class="pbanner" id="sPrev" style="border-radius:12px;height:70px"></div>
+ <div><button class="main" type="button" data-s="save">Save profile</button> <span class="small" id="sMsg"></span></div></div>
+ <div class="scard"><h3>Community</h3><label class="crow"><input type="checkbox" id="sHide"${ACCTD.hidden?" checked":""}> Hide me from the leaderboard</label>
+ <h3>Sound &amp; motion</h3><label class="crow"><input type="checkbox" id="sSnd"${muted?"":" checked"}> Sound effects</label><label class="crow"><input type="checkbox" id="sRm"${rmOn?" checked":""}> Reduce motion</label></div></div>`;
+ setPrev();
+}
+function setVals(){return {bio:$("sBio").value,b1:$("sB1").value,b2:$("sGrad").checked?$("sB2").value:"",nc1:$("sN1").value,nc2:$("sNGrad").checked?$("sN2").value:""}}
+function setPrev(){const v=setVals(),p=$("sPrev");if(p)p.innerHTML=`<div class="pm" style="padding:22px 16px"><b style="font-size:1.3rem;${nameStyle(v)}">${esc(String(DCU.name||DCU.username))}</b></div>`,p.style.cssText+=";"+bannerStyle(v)}
+async function setEnter(){
+ setRender();if(!DCU)return;
+ try{SET.d=await trApi("GET","/profile/"+trMe())}catch(e){SET.d={}}
+ try{lbApplyScore(await trApi("GET","/leaderboard?by=score"))}catch(e){}
+ setRender();
+}
+$("tab-set").addEventListener("click",async e=>{
+ const b=e.target.closest("[data-s]");if(!b)return;
+ if(b.dataset.s==="signin")dcSignIn();
+ else if(b.dataset.s==="save"){
+  try{await trApi("POST","/profile",setVals());$("sMsg").textContent="Saved.";SET.d={...SET.d,...setVals()}}catch(err){$("sMsg").textContent=err.message||"Couldn't save."}
+ }
+});
+$("tab-set").addEventListener("input",e=>{if(e.target.closest(".scard"))setPrev()});
+$("tab-set").addEventListener("change",e=>{
+ const t=e.target;
+ if(t.id==="sHide")acctHide(t.checked);
+ else if(t.id==="sSnd"){if(muted===t.checked)$("mute").click()}
+ else if(t.id==="sRm"){rmOn=t.checked;document.body.classList.toggle("rm",rmOn);try{localStorage.setItem("gacha-rm",rmOn?"1":"0")}catch(err){}}
+ else setPrev();
+});
+{const _ts=tab;tab=function(n){_ts(n);const on=n===10;$("tab-set").classList.toggle("hide",!on);if(on)setEnter()}}
 
 render();
 </script>
