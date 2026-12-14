@@ -278,6 +278,22 @@ button.tile{cursor:pointer}
 .pk img,.pk .noimg{width:48px;height:60px;object-fit:cover;border-radius:6px;background:rgba(255,255,255,.08)}
 .pk small{color:var(--c);font-weight:700;font-size:.62rem}
 @media (max-width:640px){.offer{grid-template-columns:1fr}.offer .swap{justify-self:center;transform:rotate(90deg)}.trcols{grid-template-columns:1fr}}
+.combo{position:relative;display:flex;gap:8px}
+.crform .combo input[type=text]{flex:1;min-width:0;width:auto}
+.combo .combo-btn{padding:8px 14px}
+.combo-list{position:absolute;left:0;right:0;top:100%;margin:6px 0 0;padding:4px;list-style:none;z-index:30;max-height:270px;overflow:auto;background:#10182b;border:1px solid var(--cy);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.combo-list.hide{display:none}
+.combo-list li{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;cursor:pointer}
+.combo-list li[aria-selected=true],.combo-list li:hover{background:rgba(34,214,245,.14)}
+.combo-list li.none{cursor:default;color:var(--muted);font-size:.85rem;background:none}
+.combo-list img,.who img{width:24px;height:24px;border-radius:50%;flex:none}
+.combo-list small,.who small{color:var(--muted)}
+.who{display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid var(--cy);border-radius:12px;background:rgba(34,214,245,.08)}
+.who .nm{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}
+.who .nm b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px}
+.trtoast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:90;max-width:min(92vw,520px);padding:12px 18px;border-radius:14px;background:#10182b;border:1px solid var(--cy);box-shadow:0 0 20px rgba(34,214,245,.35);color:var(--fg);font-size:.9rem}
+.trtoast.hide{display:none}
 </style>
 </head>
 <body>
@@ -420,13 +436,14 @@ button.tile{cursor:pointer}
  <div id="tab-trade" class="hide">
   <div class="panel">
    <div class="ptitle">Trade</div>
-   <div class="small">Swap cards with other players. Offers last 14 days, and both sides get their cards the moment someone accepts.</div>
-   <div id="trSign" class="trsign hide"><span>Sign in with Discord to post or accept offers.</span><button class="main" data-act="signin">Sign in with Discord</button></div>
-   <div class="tabs" id="trSub" style="margin:12px 0 0"><button data-sub="browse" class="on">Open offers</button><button data-sub="mine">My offers</button><button data-sub="new">Make an offer</button></div>
-   <div class="small" id="trMsg" role="status" aria-live="polite" style="min-height:1.2em;margin-top:8px"></div>
+   <div class="small">Pick a player, choose what you want from their collection, and offer cards in return. Both sides get their cards the moment the offer is accepted. Offers last 14 days.</div>
+   <div id="trSign" class="trsign hide"><span>Sign in with Discord to send or accept offers.</span><button class="main" data-act="signin">Sign in with Discord</button></div>
+   <div class="tabs" id="trSub" style="margin:12px 0 0"><button data-sub="browse" class="on">Incoming</button><button data-sub="mine">My offers</button><button data-sub="new">Make an offer</button></div>
+   <div class="tbar"><div class="small" id="trMsg" role="status" aria-live="polite" style="min-height:1.2em"></div><div style="display:flex;align-items:center;gap:10px"><span class="small" id="trStamp"></span><button type="button" data-act="refresh">Refresh</button></div></div>
   </div>
   <div class="panel" id="trBody"></div>
  </div>
+ <div id="trToast" class="trtoast hide" role="status" aria-live="polite"></div>
 
 </main>
 
@@ -1059,7 +1076,9 @@ function dcSignIn(){
 })();
 
 // ===== trading =====
-const TR={offers:[],give:{},want:{},sub:"browse",armed:"",only:false,qg:"",qw:"",vw:"normal",sig:"",j:"",tick:0,loaded:false,err:"",working:false};
+const TR={offers:[],give:{},want:{},sub:"browse",armed:"",only:false,qg:"",qw:"",sig:"",j:"",tick:0,loaded:false,err:"",working:false,
+ players:[],playersT:0,playersErr:"",whoQ:"",hi:0,open:false,target:null,theirOwned:null,theirErr:"",
+ pending:[],gone:{},fresh:{},stamp:0,polling:false};
 const TKEY=/^[A-Za-z0-9_-]{1,40}(:(holo|rainbow|evil|bloodlust|glitch))?$/;
 const TORD={SSR:0,SR:1,R:2,C:3};
 const trTok=()=>{try{return sessionStorage.getItem("gacha-dctoken")||""}catch(e){return ""}};
@@ -1067,7 +1086,10 @@ const trMe=()=>DCU&&DCU.id?String(DCU.id):"";
 const trUser=()=>DCU?String(DCU.username).toLowerCase():"";
 const trItems=o=>{const r={};if(o&&typeof o==="object")for(const k in o)if(TKEY.test(k)&&Number.isInteger(o[k])&&o[k]>0)r[k]=o[k];return r};
 const trN=o=>Object.values(o).reduce((a,b)=>a+b,0);
+const trHas=(o,items)=>Object.keys(items).every(k=>(o[k]||0)>=items[k]);
 function trMsg(t){const e=$("trMsg");if(e)e.textContent=t||""}
+let trToastT=0;
+function trToast(t){const e=$("trToast");e.textContent=t;e.classList.remove("hide");clearTimeout(trToastT);trToastT=setTimeout(()=>e.classList.add("hide"),7000)}
 async function trApi(method,path,body){
  const h={},t=trTok();
  if(t)h.Authorization="Bearer "+t;
@@ -1077,46 +1099,83 @@ async function trApi(method,path,body){
  if(!r.ok){const e=new Error((j&&j.error)||("Something went wrong ("+r.status+")."));e.status=r.status;throw e}
  return j||{};
 }
-function trNames(items){return Object.keys(trItems(items)).map(k=>{const p=k.split(":"),c=CARDS.find(x=>x.id===p[0]);return (c?unesc(c.name):"Unknown card")+(p[1]?" ("+VNAME[p[1]]+")":"")+(items[k]>1?" ×"+items[k]:"")}).join(", ")}
+function trNames(items){return Object.keys(items).map(k=>{const p=k.split(":"),c=CARDS.find(x=>x.id===p[0]);return (c?unesc(c.name):"Unknown card")+(p[1]?" ("+VNAME[p[1]]+")":"")+(items[k]>1?" ×"+items[k]:"")}).join(", ")}
 
-// Apply trades the server says happened (each one only once).
+// Move cards in my local collection: add some, remove some.
+function trShift(add,remove){
+ const now=Date.now();
+ for(const k in remove){const m=S.owned[k]||0;if(m>remove[k])S.owned[k]=m-remove[k];else delete S.owned[k]}
+ for(const k in add){if(!S.owned[k])(S.got=S.got||{})[k]=now;S.owned[k]=(S.owned[k]||0)+add[k];(S.last=S.last||{})[k]=now}
+}
+// Apply finished trades the server tells me about (each one only once).
 function trApply(ds){
- S.tradeDone=S.tradeDone||[];let n=0;
+ S.tradeDone=S.tradeDone||[];const got=[];
  for(const d of ds||[]){
   if(!d||typeof d.id!=="string"||S.tradeDone.includes(d.id))continue;
-  const now=Date.now(),rm=trItems(d.remove),ad=trItems(d.add);
-  for(const k in rm){const m=S.owned[k]||0;if(m>rm[k])S.owned[k]=m-rm[k];else delete S.owned[k]}
-  for(const k in ad){if(!S.owned[k])(S.got=S.got||{})[k]=now;S.owned[k]=(S.owned[k]||0)+ad[k];(S.last=S.last||{})[k]=now}
-  S.tradeDone.push(d.id);n++;
+  trShift(trItems(d.add),trItems(d.remove));
+  S.tradeDone.push(d.id);got.push(d);
  }
  if(S.tradeDone.length>300)S.tradeDone=S.tradeDone.slice(-300);
- if(n){save();render();if(TR.sub!=="new")trRender()}
- return n;
+ if(got.length){
+  save();render();if(TR.sub!=="new")trRender();
+  trToast(got.length===1?"Trade complete with "+String(got[0].with||"a player")+": you received "+trNames(trItems(got[0].add))+".":got.length+" trades completed. Check your collection.");
+ }
+ return got.length;
+}
+// What the server should think I own: my collection minus trades the page has shown but the server hasn't confirmed yet.
+function trServerOwned(){
+ const o={...S.owned};
+ for(const p of TR.pending){
+  for(const k in p.add){const m=(o[k]||0)-p.add[k];if(m>0)o[k]=m;else delete o[k]}
+  for(const k in p.remove)o[k]=(o[k]||0)+p.remove[k];
+ }
+ return o;
 }
 // write=false: only receive finished trades (cheap). write=true: also save my collection so others can trade with me.
 async function trSync(write){
  if(!DCU||!trTok())return;
  const me=await trApi("GET","/me");
- if(!busy)trApply(me.deltas);
+ if(!busy&&!TR.pending.length)trApply(me.deltas);
  if(!write)return;
- const sig=JSON.stringify(S.owned)+"|"+(S.tradeDone||[]).length;
+ const owned=trServerOwned(),sig=JSON.stringify(owned)+"|"+(S.tradeDone||[]).length;
  if(sig===TR.sig)return;
- const r=await trApi("POST","/inv",{owned:S.owned,ack:S.tradeDone||[]});
+ const r=await trApi("POST","/inv",{owned,ack:S.tradeDone||[]});
  TR.sig=sig;
- if(!busy)trApply(r.deltas);
+ if(!busy&&!TR.pending.length)trApply(r.deltas);
 }
+function trCleanOffer(o){
+ if(!o||typeof o.id!=="string"||!/^[A-Za-z0-9]{1,40}$/.test(o.id)||!o.from||typeof o.from.id!=="string")return null;
+ const give=trItems(o.give),want=trItems(o.want);
+ if(!Object.keys(give).length||!Object.keys(want).length)return null;
+ return {id:o.id,from:{id:o.from.id,name:String(o.from.name||"player").slice(0,40),avatar:typeof o.from.avatar==="string"?o.from.avatar:""},
+  to:typeof o.to==="string"&&/^[a-z0-9_.]{2,32}$/.test(o.to)?o.to:null,toId:typeof o.toId==="string"&&/^\d{5,25}$/.test(o.toId)?o.toId:"",
+  toName:String(o.toName||o.to||"").slice(0,40),give,want,t:+o.t||0};
+}
+const trForMe=o=>{const me=trMe(),u=trUser();return !!me&&o.from.id!==me&&(o.toId?o.toId===me:!!o.to&&o.to===u)};
+const trIsOpen=o=>!o.to&&!o.toId;
 async function trLoad(){
  try{
-  const r=await trApi("GET","/offers");
-  const list=(Array.isArray(r.offers)?r.offers:[]).filter(o=>o&&typeof o.id==="string"&&/^[A-Za-z0-9]{1,40}$/.test(o.id)&&o.from&&typeof o.from.id==="string").map(o=>({id:o.id,from:o.from,to:typeof o.to==="string"&&/^[a-z0-9_.]{2,32}$/.test(o.to)?o.to:null,give:trItems(o.give),want:trItems(o.want),t:+o.t||0})).filter(o=>Object.keys(o.give).length&&Object.keys(o.want).length);
+  const r=await trApi("GET","/offers"),now=Date.now();
+  let list=(Array.isArray(r.offers)?r.offers:[]).map(trCleanOffer).filter(Boolean);
+  const ids=new Set(list.map(o=>o.id));
+  for(const id in TR.gone)if(TR.gone[id]<now)delete TR.gone[id];
+  // keep my own just-sent offers visible, and keep finished/cancelled offers hidden, until the server list catches up
+  for(const id in TR.fresh){if(ids.has(id)||TR.fresh[id].exp<now)delete TR.fresh[id];else if(!(id in TR.gone))list.push(TR.fresh[id].o)}
+  list=list.filter(o=>!(o.id in TR.gone));
   const j=JSON.stringify(list),changed=j!==TR.j;
-  TR.j=j;TR.offers=list;TR.err="";
+  TR.j=j;TR.offers=list;TR.err="";TR.stamp=now;
   if(changed||!TR.loaded){TR.loaded=true;if(TR.sub!=="new")trRender()}
  }catch(e){TR.err="Couldn't load offers. Check your connection.";if(TR.sub!=="new")trRender()}
- trBadge();
+ trBadge();trStampTxt();
+}
+function trStampTxt(){
+ const e=$("trStamp");if(!e)return;
+ if(!TR.stamp){e.textContent="";return}
+ const s=Math.round((Date.now()-TR.stamp)/1000);
+ e.textContent="Updated "+(s<5?"just now":s<90?s+"s ago":Math.round(s/60)+" min ago");
 }
 function trBadge(){
- const u=trUser(),me=trMe(),n=u?TR.offers.filter(o=>o.to===u&&o.from.id!==me).length:0;
+ const n=TR.offers.filter(trForMe).length;
  $("tTrade").textContent=n?"Trade ("+n+")":"Trade";
 }
 
@@ -1131,12 +1190,15 @@ function trOfferHTML(o,mode){
  const short=k=>(S.owned[k]||0)<o.want[k];
  const can=!!me&&Object.keys(o.want).every(k=>!short(k));
  const av=/^https:\/\/cdn\.discordapp\.com\/avatars\//.test(o.from.avatar||"")?`<img src="${esc(o.from.avatar)}" alt="">`:"";
- const meta=mine?(o.to?"Private offer to <b>@"+esc(o.to)+"</b>":"Open to anyone"):`${av}<b>${esc(String(o.from.name||"player"))}</b>${o.to?'<em class="priv">for you</em>':""}`;
+ const priv=o.toId||o.to;
+ const meta=mine?(priv?"Offer to <b>"+esc(o.toName||("@"+o.to))+"</b>":"Open to anyone"):`${av}<b>${esc(o.from.name)}</b>${trForMe(o)?'<em class="priv">for you</em>':""}`;
  const left=Object.keys(o.give).map(k=>trTile(k,o.give[k])).join("");
  const right=Object.keys(o.want).map(k=>trTile(k,o.want[k],{short:!mine&&!!me&&short(k)})).join("");
  let act="";
- if(mine)act=`<button data-act="cancel" data-id="${o.id}">Cancel offer</button>`;
- else if(me)act=`<button class="main" data-act="accept" data-id="${o.id}"${can&&!TR.working?"":" disabled"}>${TR.armed===o.id?"Confirm trade":can?"Accept trade":"Missing cards"}</button>`;
+ if(mine){
+  act=`<button data-act="cancel" data-id="${o.id}">Cancel offer</button>`;
+  if(!trHas(S.owned,o.give))act+='<span class="small">You no longer have all of these cards, so it can\'t be accepted.</span>';
+ }else if(me)act=`<button class="main" data-act="accept" data-id="${o.id}"${can&&!TR.working?"":" disabled"}>${TR.armed===o.id?"Confirm trade":can?"Accept trade":"Missing cards"}</button>`;
  return `<div class="offer"><div class="meta">${meta}<span>· ${agoTxt(o.t)}</span></div><div><div class="lab">${mine?"You give":"You get"}</div><div class="tiles">${left}</div></div><div class="swap" aria-hidden="true">⇄</div><div><div class="lab">${mine?"You get":"You give"}</div><div class="tiles">${right}</div></div>${act?`<div class="act">${act}</div>`:""}</div>`;
 }
 function trRender(){
@@ -1149,43 +1211,99 @@ function trRender(){
  body.dataset.view=TR.sub;
  if(TR.sub==="mine"){
   const l=TR.offers.filter(o=>o.from.id===me).sort((a,b)=>b.t-a.t);
-  body.innerHTML=l.length?l.map(o=>trOfferHTML(o,"mine")).join(""):'<div class="small">You have no open offers. Use “Make an offer” to post one.</div>';
+  body.innerHTML=l.length?l.map(o=>trOfferHTML(o,"mine")).join(""):'<div class="small">You have no open offers. Use “Make an offer” to send one.</div>';
   return;
  }
- const u=trUser();
- let l=TR.offers.filter(o=>o.from.id!==me&&(!o.to||o.to===u));
- if(TR.only)l=l.filter(o=>Object.keys(o.want).every(k=>(S.owned[k]||0)>=o.want[k]));
- l.sort((a,b)=>((u&&b.to===u)-(u&&a.to===u))||b.t-a.t);
- const empty=TR.err||(!TR.loaded?"Loading offers…":TR.only?"No offers you can accept right now.":"No open offers right now. Post one from “Make an offer”.");
+ let l=TR.offers.filter(o=>o.from.id!==me&&(trIsOpen(o)||trForMe(o)));
+ if(TR.only)l=l.filter(o=>trHas(S.owned,o.want));
+ l.sort((a,b)=>(trForMe(b)-trForMe(a))||b.t-a.t);
+ const empty=TR.err||(!TR.loaded?"Loading offers…":TR.only?"No offers you can accept right now.":"No offers for you right now. When another player sends you one, it shows up here.");
  body.innerHTML=(me?'<label class="trchk"><input type="checkbox" id="trOnly"'+(TR.only?" checked":"")+'> Only offers I can accept</label>':"")+(l.length?(me?'<div class="small" style="margin-bottom:10px">Dashed cards are ones you don’t have enough of.</div>':"")+l.map(o=>trOfferHTML(o,"browse")).join(""):'<div class="small">'+esc(empty)+'</div>');
 }
 
+// ----- Make an offer: pick a player first, then only cards they own -----
 function trNewShell(){
- $("trBody").innerHTML=`<div class="crform"><div class="trcols">
+ $("trBody").innerHTML=`<div class="crform">
+ <div id="trComboWrap"><label for="trWho">Trade with</label>
+  <div class="combo" id="trCombo"><input type="text" id="trWho" role="combobox" aria-expanded="false" aria-controls="trList" aria-autocomplete="list" placeholder="Search players" autocomplete="off" maxlength="40"><button type="button" class="combo-btn" data-act="combo" aria-label="Show all players" tabindex="-1">▾</button><ul class="combo-list hide" id="trList" role="listbox"></ul></div></div>
+ <div id="trChip" class="hide"></div>
+ <div id="trRest" class="hide"><div class="trcols" style="margin-top:12px">
   <div><div class="ptitle">You give</div><div class="tiles" id="trSelG"></div><label for="trQG">Pick from your cards</label><input type="text" id="trQG" placeholder="Search your cards" autocomplete="off"><div class="pick" id="trPickG"></div></div>
-  <div><div class="ptitle">You want</div><div class="tiles" id="trSelW"></div><label for="trQW">Find a card</label><div class="trrow"><input type="text" id="trQW" placeholder="Search all cards" autocomplete="off"><select id="trVW" aria-label="Variant">${["normal",...VARS.map(a=>a[0])].map(v=>`<option value="${v}">${v==="normal"?"Normal":VNAME[v]}</option>`).join("")}</select></div><div class="pick" id="trPickW"></div></div>
+  <div><div class="ptitle" id="trWantTitle">You want</div><div class="tiles" id="trSelW"></div><label for="trQW">Find a card</label><input type="text" id="trQW" placeholder="Search their cards" autocomplete="off"><div class="pick" id="trPickW"></div><div class="small" id="trWantNote" style="margin-top:6px"></div></div>
  </div>
- <label for="trTo">Send to one player (optional)</label><input type="text" id="trTo" maxlength="40" placeholder="Discord username, or leave empty to offer it to anyone" autocomplete="off">
- <div class="btns"><button class="main" data-act="post" id="trPost">Post offer</button></div></div>`;
- $("trQG").value=TR.qg;$("trQW").value=TR.qw;$("trVW").value=TR.vw;
+ <div class="btns"><button class="main" data-act="post" id="trPost">Send offer</button></div></div></div>`;
+ $("trWho").value=TR.whoQ;$("trQG").value=TR.qg;$("trQW").value=TR.qw;
+ trWhoView();trNewLists();trLoadPlayers();
+}
+async function trLoadPlayers(force){
+ if(!DCU)return;
+ if(!force&&Date.now()-TR.playersT<30000)return;
+ try{
+  const r=await trApi("GET","/players");
+  TR.players=(Array.isArray(r.players)?r.players:[]).filter(p=>p&&/^\d{5,25}$/.test(p.id)).map(p=>({id:p.id,username:String(p.username||"").slice(0,40),name:String(p.name||p.username||"player").slice(0,40),avatar:/^https:\/\/cdn\.discordapp\.com\/avatars\//.test(p.avatar||"")?p.avatar:""}));
+  TR.playersT=Date.now();TR.playersErr="";
+ }catch(e){TR.playersErr=e.message}
+ if(TR.sub==="new")trComboRender();
+}
+function trMatches(){
+ const q=TR.whoQ.trim().toLowerCase(),me=trMe();
+ return TR.players.filter(p=>p.id!==me&&(!q||p.name.toLowerCase().includes(q)||p.username.toLowerCase().includes(q))).slice(0,8);
+}
+function trComboRender(){
+ const box=$("trWho"),ul=$("trList");if(!box||!ul)return;
+ const l=trMatches();
+ if(TR.hi>=l.length)TR.hi=Math.max(0,l.length-1);
+ ul.innerHTML=l.length?l.map((p,i)=>`<li role="option" id="trOpt${i}" data-act="pickp" data-id="${p.id}"${i===TR.hi?' aria-selected="true"':""}>${p.avatar?`<img src="${esc(p.avatar)}" alt="">`:""}<span>${esc(p.name)} <small>@${esc(p.username)}</small></span></li>`).join(""):`<li class="none" role="presentation">${esc(TR.playersErr||(TR.playersT?(TR.players.length?"No players match.":"No other players yet. Players show up here after they open the Trade tab."):"Loading players…"))}</li>`;
+ ul.classList.toggle("hide",!TR.open);
+ box.setAttribute("aria-expanded",TR.open?"true":"false");
+ box.setAttribute("aria-activedescendant",TR.open&&l.length?"trOpt"+TR.hi:"");
+}
+function trWhoView(){
+ const t=TR.target;
+ $("trComboWrap").classList.toggle("hide",!!t);
+ $("trChip").classList.toggle("hide",!t);
+ $("trRest").classList.toggle("hide",!t);
+ $("trChip").innerHTML=t?`<label>Trade with</label><div class="who">${t.avatar?`<img src="${esc(t.avatar)}" alt="">`:""}<span class="nm"><b>${esc(t.name)}</b><small>@${esc(t.username)}</small></span><button type="button" data-act="chg">Change</button></div>`:"";
+ if(!t)trComboRender();
+}
+async function trPickPlayer(id){
+ const p=TR.players.find(x=>x.id===id);if(!p)return;
+ TR.target=p;TR.open=false;TR.want={};TR.theirOwned=null;TR.theirErr="";TR.qw="";$("trQW").value="";
+ trMsg("");trWhoView();trNewLists();
+ try{
+  const r=await trApi("GET","/players/"+encodeURIComponent(id));
+  if(TR.target&&TR.target.id===id){TR.theirOwned=trItems(r.owned);trNewLists()}
+ }catch(e){if(TR.target&&TR.target.id===id){TR.theirErr=e.message;trNewLists()}}
+}
+function trChange(){
+ TR.target=null;TR.want={};TR.theirOwned=null;TR.theirErr="";TR.whoQ="";TR.open=true;TR.hi=0;
+ $("trWho").value="";trWhoView();$("trWho").focus();trLoadPlayers(true);
 }
 function trPick(k,act,left){
  const p=k.split(":"),c=CARDS.find(x=>x.id===p[0]),v=p[1]||"normal";
  const col=v!=="normal"?VCOL[v]:COLORS[c.rarity],sub=v!=="normal"?VNAME[v]:NAMES[c.rarity];
- return `<button type="button" class="pk" style="--c:${col}" data-act="${act}" data-k="${k}">${c.img?`<img src="${c.img}" alt="">`:'<span class="noimg"></span>'}<span>${c.name}</span><small>${sub}${left!=null?" · ×"+left:""}</small></button>`;
+ return `<button type="button" class="pk" style="--c:${col}" data-act="${act}" data-k="${k}">${c.img?`<img src="${c.img}" alt="">`:'<span class="noimg"></span>'}<span>${c.name}</span><small>${sub} · ×${left}</small></button>`;
 }
 function trNewLists(){
- const g=TR.give,w=TR.want,qg=TR.qg.trim().toLowerCase(),qw=TR.qw.trim().toLowerCase(),CAP=60;
+ const t=TR.target,g=TR.give,w=TR.want,qg=TR.qg.trim().toLowerCase(),qw=TR.qw.trim().toLowerCase(),CAP=60;
+ if(!$("trSelG"))return;
  const sel=(m,act)=>Object.keys(m).map(k=>trTile(k,m[k],{tag:"button",attrs:` type="button" data-act="${act}" data-k="${k}" title="Click to remove one"`})).join("")||'<span class="small">Nothing picked yet.</span>';
  $("trSelG").innerHTML=sel(g,"ungive");$("trSelW").innerHTML=sel(w,"unwant");
- const mine=Object.keys(S.owned).filter(k=>TKEY.test(k)&&(S.owned[k]||0)-(g[k]||0)>0).map(k=>({k,c:CARDS.find(x=>x.id===k.split(":")[0])})).filter(x=>x.c&&(!qg||(unesc(x.c.name)).toLowerCase().includes(qg))).sort((a,b)=>TORD[a.c.rarity]-TORD[b.c.rarity]||a.c.name.localeCompare(b.c.name)||a.k.localeCompare(b.k));
+ const nm=c=>unesc(c.name).toLowerCase();
+ const mine=Object.keys(S.owned).filter(k=>TKEY.test(k)&&(S.owned[k]||0)-(g[k]||0)>0).map(k=>({k,c:CARDS.find(x=>x.id===k.split(":")[0])})).filter(x=>x.c&&(!qg||nm(x.c).includes(qg))).sort((a,b)=>TORD[a.c.rarity]-TORD[b.c.rarity]||a.c.name.localeCompare(b.c.name)||a.k.localeCompare(b.k));
  $("trPickG").innerHTML=mine.length?mine.slice(0,CAP).map(x=>trPick(x.k,"give",S.owned[x.k]-(g[x.k]||0))).join("")+(mine.length>CAP?'<div class="small" style="grid-column:1/-1">Showing the first '+CAP+'. Search to narrow it down.</div>':""):'<div class="small" style="grid-column:1/-1">'+(Object.keys(S.owned).length?"No cards match.":"Open some packs first.")+'</div>';
- const all=CARDS.filter(c=>!qw||unesc(c.name).toLowerCase().includes(qw)).sort((a,b)=>TORD[a.rarity]-TORD[b.rarity]||a.name.localeCompare(b.name));
- $("trPickW").innerHTML=all.length?all.slice(0,CAP).map(c=>trPick(key(c.id,TR.vw),"want")).join("")+(all.length>CAP?'<div class="small" style="grid-column:1/-1">Showing the first '+CAP+'. Search to narrow it down.</div>':""):'<div class="small" style="grid-column:1/-1">No cards match.</div>';
+ $("trWantTitle").textContent=t?"You want from "+t.name:"You want";
+ $("trWantNote").textContent=t?"You can only ask for cards "+t.name+" had the last time they opened the Trade tab.":"";
+ const pw=$("trPickW"),msg=x=>'<div class="small" style="grid-column:1/-1">'+esc(x)+'</div>';
+ if(!t){pw.innerHTML="";return}
+ if(TR.theirErr){pw.innerHTML=msg(TR.theirErr);return}
+ if(!TR.theirOwned){pw.innerHTML=msg("Loading "+t.name+"’s cards…");return}
+ const theirs=Object.keys(TR.theirOwned).filter(k=>TKEY.test(k)&&TR.theirOwned[k]-(w[k]||0)>0).map(k=>({k,c:CARDS.find(x=>x.id===k.split(":")[0])})).filter(x=>x.c&&(!qw||nm(x.c).includes(qw))).sort((a,b)=>TORD[a.c.rarity]-TORD[b.c.rarity]||a.c.name.localeCompare(b.c.name)||a.k.localeCompare(b.k));
+ pw.innerHTML=theirs.length?theirs.slice(0,CAP).map(x=>trPick(x.k,"want",TR.theirOwned[x.k]-(w[x.k]||0))).join("")+(theirs.length>CAP?'<div class="small" style="grid-column:1/-1">Showing the first '+CAP+'. Search to narrow it down.</div>':""):msg(Object.keys(TR.theirOwned).length?"No cards match.":t.name+" has no cards to trade yet.");
 }
 function trAdd(side,k){
  if(!TKEY.test(k))return;
- const m=side==="give"?TR.give:TR.want,max=side==="give"?(S.owned[k]||0):10;
+ const m=side==="give"?TR.give:TR.want,max=side==="give"?(S.owned[k]||0):((TR.theirOwned&&TR.theirOwned[k])||0);
  if(!m[k]&&Object.keys(m).length>=6){trMsg("You can pick up to 6 different cards per side.");return}
  if(trN(m)>=30){trMsg("You can trade up to 30 cards per side.");return}
  if((m[k]||0)>=max)return;
@@ -1198,39 +1316,66 @@ function trDrop(side,k){
  trMsg("");trNewLists();
 }
 function trFail(e){trMsg(e&&e.message?e.message:"Something went wrong.")}
+
 async function trPost(){
  if(TR.working)return;
+ const t=TR.target;
+ if(!t){trMsg("Pick who you want to trade with first.");return}
  if(!Object.keys(TR.give).length||!Object.keys(TR.want).length){trMsg("Pick at least one card to give and one you want.");return}
- const to=($("trTo").value||"").trim().replace(/^@/,"");
- TR.working=true;trMsg("Posting…");
+ TR.working=true;trMsg("Sending…");
  try{
   await trSync(true);
-  await trApi("POST","/offers",{give:TR.give,want:TR.want,to:to||undefined});
-  TR.give={};TR.want={};TR.sub="mine";trMsg("Offer posted. You'll get the cards as soon as someone accepts.");
+  const r=await trApi("POST","/offers",{give:TR.give,want:TR.want,toId:t.id});
+  const o=trCleanOffer(r.offer);
+  if(o){TR.fresh[o.id]={o,exp:Date.now()+120000};TR.offers.push(o)}
+  TR.give={};TR.want={};TR.target=null;TR.theirOwned=null;TR.whoQ="";TR.qw="";TR.sub="mine";
+  trMsg("Offer sent to "+t.name+". You'll get the cards as soon as they accept.");
  }catch(e){trFail(e)}
  TR.working=false;
- await trLoad();trRender();
+ trRender();trBadge();trLoad();
 }
 async function trCancel(id){
- if(TR.working)return;
- TR.working=true;
- try{await trApi("DELETE","/offers/"+encodeURIComponent(id));trMsg("Offer cancelled.")}catch(e){trFail(e)}
- TR.working=false;
- await trLoad();
+ const o=TR.offers.find(x=>x.id===id);if(!o)return;
+ TR.gone[id]=Date.now()+120000;delete TR.fresh[id];
+ TR.offers=TR.offers.filter(x=>x.id!==id);
+ trMsg("Offer cancelled.");trRender();trBadge();
+ try{await trApi("DELETE","/offers/"+encodeURIComponent(id))}
+ catch(e){delete TR.gone[id];TR.offers.push(o);trMsg("Couldn't cancel that offer: "+e.message);trRender();trBadge()}
 }
+// Optimistic: the cards move in the page straight away, then the server confirms (or the move is undone).
 async function trAccept(id){
  if(TR.working)return;
+ const o=TR.offers.find(x=>x.id===id);if(!o)return;
  if(TR.armed!==id){TR.armed=id;trMsg("Press Confirm trade to swap these cards.");trRender();setTimeout(()=>{if(TR.armed===id){TR.armed="";trMsg("");trRender()}},6000);return}
- TR.armed="";TR.working=true;trMsg("Trading…");trRender();
- let msg="";
+ TR.armed="";
+ if(!trHas(S.owned,o.want)){trMsg("You don't have the cards they want.");trRender();return}
+ TR.working=true;
+ const d={add:o.give,remove:o.want},gotTxt=trNames(o.give);
+ trShift(d.add,d.remove);TR.pending.push(d);save();render();
+ TR.gone[id]=Date.now()+120000;TR.offers=TR.offers.filter(x=>x.id!==id);
+ trMsg("Traded! You received "+gotTxt+". Confirming with the server…");trRender();trBadge();
  try{
   await trSync(true);
   const r=await trApi("POST","/offers/"+encodeURIComponent(id)+"/accept");
-  msg="Trade complete! You got "+trNames(r.got)+".";
-  await trSync(true);
- }catch(e){msg=e.message||"Something went wrong."}
- TR.working=false;trMsg(msg);
+  TR.pending=TR.pending.filter(x=>x!==d);
+  if(r.delta&&typeof r.delta.id==="string"){S.tradeDone=S.tradeDone||[];if(!S.tradeDone.includes(r.delta.id))S.tradeDone.push(r.delta.id)}
+  save();
+  trMsg("Trade complete! You received "+gotTxt+".");
+  trSync(true).catch(()=>{});
+ }catch(e){
+  TR.pending=TR.pending.filter(x=>x!==d);
+  trShift(d.remove,d.add);save();render();
+  if(!e.status)delete TR.gone[id];
+  trMsg(e.status?"That trade didn't go through: "+e.message+" Your cards were put back.":"Couldn't reach the server, so the trade wasn't confirmed and your cards were put back. If it did go through, they'll update shortly.");
+ }
+ TR.working=false;
  await trLoad();trRender();
+}
+async function trRefresh(){
+ trMsg("Refreshing…");
+ try{await trSync(true)}catch(e){trFail(e);return}
+ if(TR.sub==="new")trLoadPlayers(true);
+ await trLoad();trMsg("Up to date.");
 }
 function trEnter(){
  TR.armed="";trMsg("");trRender();
@@ -1238,13 +1383,17 @@ function trEnter(){
  trLoad();
 }
 async function trPoll(force){
- if(document.hidden)return;
+ if(document.hidden||TR.polling)return;
  TR.tick++;
  const vis=!$("tab-trade").classList.contains("hide");
  if(!force&&!vis&&TR.tick%4)return;
+ TR.polling=true;
  try{if(DCU)await trSync(false)}catch(e){}
  await trLoad();
+ TR.polling=false;
 }
+
+// ----- events -----
 $("tab-trade").addEventListener("click",e=>{
  const b=e.target.closest("[data-act],[data-sub]");
  if(!b)return;
@@ -1257,19 +1406,37 @@ $("tab-trade").addEventListener("click",e=>{
  else if(a==="cancel")trCancel(b.dataset.id);
  else if(a==="post")trPost();
  else if(a==="signin")dcSignIn();
+ else if(a==="refresh")trRefresh();
+ else if(a==="pickp")trPickPlayer(b.dataset.id);
+ else if(a==="chg")trChange();
+ else if(a==="combo"){TR.open=!TR.open;trComboRender();if(TR.open){$("trWho").focus();trLoadPlayers()}}
 });
 $("tab-trade").addEventListener("input",e=>{
- if(e.target.id==="trQG"){TR.qg=e.target.value;trNewLists()}
+ if(e.target.id==="trWho"){TR.whoQ=e.target.value;TR.open=true;TR.hi=0;trComboRender()}
+ else if(e.target.id==="trQG"){TR.qg=e.target.value;trNewLists()}
  else if(e.target.id==="trQW"){TR.qw=e.target.value;trNewLists()}
 });
 $("tab-trade").addEventListener("change",e=>{
- if(e.target.id==="trVW"){TR.vw=e.target.value;trNewLists()}
- else if(e.target.id==="trOnly"){TR.only=e.target.checked;trRender()}
+ if(e.target.id==="trOnly"){TR.only=e.target.checked;trRender()}
 });
+$("tab-trade").addEventListener("focusin",e=>{
+ if(e.target.id==="trWho"&&!TR.open){TR.open=true;trComboRender();trLoadPlayers()}
+});
+$("tab-trade").addEventListener("keydown",e=>{
+ if(e.target.id!=="trWho")return;
+ const l=trMatches();
+ if(e.key==="ArrowDown"){e.preventDefault();TR.open=true;TR.hi=Math.min(TR.hi+1,Math.max(0,l.length-1));trComboRender()}
+ else if(e.key==="ArrowUp"){e.preventDefault();TR.hi=Math.max(0,TR.hi-1);trComboRender()}
+ else if(e.key==="Enter"){if(TR.open&&l[TR.hi]){e.preventDefault();trPickPlayer(l[TR.hi].id)}}
+ else if(e.key==="Escape"){TR.open=false;trComboRender()}
+});
+document.addEventListener("click",e=>{if(TR.open&&!e.target.closest("#trCombo")){TR.open=false;trComboRender()}});
 {const _tt=tab;tab=function(n){_tt(n);const on=n===6;$("tab-trade").classList.toggle("hide",!on);$("tTrade").classList.toggle("on",on);if(on)trEnter()}}
 $("tTrade").onclick=()=>tab(6);
 {const _da=dcApply;dcApply=function(){_da();trBadge();trRender();if(DCU)trPoll(true)}}
-setInterval(trPoll,20000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)trPoll(true)});
+setInterval(trPoll,15000);
+setInterval(trStampTxt,5000);
 trRender();
 
 render();
