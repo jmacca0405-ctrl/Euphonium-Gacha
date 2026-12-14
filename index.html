@@ -246,11 +246,43 @@ table.pt td.bar{width:34%}
 #dcBtn.in{border-color:var(--accent)}
 .adminBadge{font-size:10px;letter-spacing:.08em;font-weight:700;color:var(--accent-fg);background:var(--accent);border-radius:6px;padding:2px 6px}
 body:not(.isadmin) #tPt,body:not(.isadmin) #t4,body:not(.isadmin) #t5,body:not(.isadmin) #dbgBtn,body:not(.isadmin) #dbg{display:none!important}
+
+/* ---- Trading ---- */
+.trsign{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;padding:10px 12px;border:1px dashed var(--line);border-radius:12px}
+.trsign.hide{display:none}
+.trchk{display:flex;align-items:center;gap:8px;font-size:.85rem;color:var(--muted);margin-bottom:12px;cursor:pointer}
+.trchk input{accent-color:var(--cy);width:16px;height:16px;margin:0}
+.offer{display:grid;grid-template-columns:1fr auto 1fr;gap:10px 14px;align-items:start;padding:12px;margin-bottom:10px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03)}
+.offer .lab{font-size:.75rem;color:var(--muted);margin-bottom:6px}
+.offer .swap{align-self:center;color:var(--cy);font-size:1.3rem}
+.offer .meta{grid-column:1/-1;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.82rem;color:var(--muted)}
+.offer .meta img{width:20px;height:20px;border-radius:50%}
+.offer .meta b{color:var(--fg)}
+.offer .act{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.priv{font-style:normal;font-size:.7rem;font-weight:700;color:var(--mag);border:1px solid var(--mag);border-radius:6px;padding:1px 6px}
+.tiles{display:flex;flex-wrap:wrap;gap:6px;min-height:20px}
+.tile{display:inline-flex;align-items:center;gap:7px;max-width:100%;padding:3px 9px 3px 3px;border:1px solid var(--c);border-radius:10px;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--fg);font:inherit;font-size:.78rem;text-align:left}
+button.tile{cursor:pointer}
+.tile img,.tile .noimg{width:30px;height:38px;flex:none;object-fit:cover;border-radius:6px;background:rgba(255,255,255,.08)}
+.tile .tt{display:flex;flex-direction:column;min-width:0;line-height:1.2}
+.tile .tt b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile .tt small{color:var(--c);font-weight:700;font-size:.65rem;letter-spacing:.04em}
+.tile .tn{font-weight:800}
+.tile.short{border-style:dashed;opacity:.65}
+.trcols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.trrow{display:flex;gap:8px}
+.trrow input{flex:1;min-width:0}
+.trrow select{width:auto!important}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;max-height:260px;overflow:auto;margin-top:8px}
+.pick .pk{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px;border:1px solid var(--c);border-radius:10px;background:color-mix(in srgb,var(--c) 10%,transparent);font-size:.72rem;line-height:1.2;text-align:center;color:var(--fg)}
+.pk img,.pk .noimg{width:48px;height:60px;object-fit:cover;border-radius:6px;background:rgba(255,255,255,.08)}
+.pk small{color:var(--c);font-weight:700;font-size:.62rem}
+@media (max-width:640px){.offer{grid-template-columns:1fr}.offer .swap{justify-self:center;transform:rotate(90deg)}.trcols{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="eg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="64" y2="64"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#ff8f3a"/></linearGradient></defs><symbol id="eup" viewBox="0 0 64 64"><g fill="none" stroke="url(#eg)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="44" r="15"/><circle cx="32" cy="44" r="7" stroke-width="3"/><path d="M17 44C15 36 14 29 14 22"/><path d="M47 44C50 36 50 28 50 20"/></g><g fill="url(#eg)"><path d="M14 22C10 18 6 12 5 6h18c-1 6-5 12-9 16z"/><rect x="27" y="14" width="4" height="14" rx="1.5"/><rect x="33" y="14" width="4" height="14" rx="1.5"/><rect x="39" y="14" width="4" height="14" rx="1.5"/><rect x="26" y="11" width="6" height="3" rx="1.5"/><rect x="32" y="11" width="6" height="3" rx="1.5"/><rect x="38" y="11" width="6" height="3" rx="1.5"/><circle cx="50" cy="15" r="3.5"/></g></symbol></svg>
-<header class="nav"><div class="navin"><div class="brand"><svg class="eupi brandi" viewBox="0 0 64 64"><use href="#eup"/></svg>Euphonium <b>Gacha</b></div><nav class="tabs" id="navtabs"><button id="t1" class="on">Summon</button><button id="t2">Collection</button><button id="t3">Top 10</button><button id="t4">Create</button><button id="t5">Edit</button><button id="tPt">Playtest</button></nav><div class="navr"><span class="pill" id="navPacks">🎁 0 / 25</span><button id="mute" aria-label="Toggle sound">🔊</button></div></div></header>
+<header class="nav"><div class="navin"><div class="brand"><svg class="eupi brandi" viewBox="0 0 64 64"><use href="#eup"/></svg>Euphonium <b>Gacha</b></div><nav class="tabs" id="navtabs"><button id="t1" class="on">Summon</button><button id="t2">Collection</button><button id="t3">Top 10</button><button id="tTrade">Trade</button><button id="t4">Create</button><button id="t5">Edit</button><button id="tPt">Playtest</button></nav><div class="navr"><span class="pill" id="navPacks">🎁 0 / 25</span><button id="mute" aria-label="Toggle sound">🔊</button></div></div></header>
 <main>
  
  
@@ -385,6 +417,17 @@ body:not(.isadmin) #tPt,body:not(.isadmin) #t4,body:not(.isadmin) #t5,body:not(.
  </div>
 
  
+ <div id="tab-trade" class="hide">
+  <div class="panel">
+   <div class="ptitle">Trade</div>
+   <div class="small">Swap cards with other players. Offers last 14 days, and both sides get their cards the moment someone accepts.</div>
+   <div id="trSign" class="trsign hide"><span>Sign in with Discord to post or accept offers.</span><button class="main" data-act="signin">Sign in with Discord</button></div>
+   <div class="tabs" id="trSub" style="margin:12px 0 0"><button data-sub="browse" class="on">Open offers</button><button data-sub="mine">My offers</button><button data-sub="new">Make an offer</button></div>
+   <div class="small" id="trMsg" role="status" aria-live="polite" style="min-height:1.2em;margin-top:8px"></div>
+  </div>
+  <div class="panel" id="trBody"></div>
+ </div>
+
 </main>
 
 <div id="gstatic"></div>
@@ -990,7 +1033,7 @@ async function dcLoad(token){
  const r=await fetch("https://discord.com/api/users/@me",{headers:{Authorization:"Bearer "+token}});
  if(!r.ok)throw new Error("discord "+r.status);
  const u=await r.json();
- return {username:u.username,name:u.global_name||u.username,avatar:u.avatar?"https://cdn.discordapp.com/avatars/"+u.id+"/"+u.avatar+".png?size=64":""};
+ return {id:u.id,username:u.username,name:u.global_name||u.username,avatar:u.avatar?"https://cdn.discordapp.com/avatars/"+u.id+"/"+u.avatar+".png?size=64":""};
 }
 function dcSignIn(){
  if(!DISCORD_CLIENT_ID){alert("Discord sign-in isn't configured yet. Set DISCORD_CLIENT_ID in this file (see the comment above it) and host the page at the redirect URL you registered.");return}
@@ -1014,6 +1057,220 @@ function dcSignIn(){
  if(token)dcLoad(token).then(u=>{DCU=u;dcApply()}).catch(()=>{try{sessionStorage.removeItem("gacha-dctoken")}catch(e){}DCU=null;dcApply()});
  dcApply();
 })();
+
+// ===== trading =====
+const TR={offers:[],give:{},want:{},sub:"browse",armed:"",only:false,qg:"",qw:"",vw:"normal",sig:"",j:"",tick:0,loaded:false,err:"",working:false};
+const TKEY=/^[A-Za-z0-9_-]{1,40}(:(holo|rainbow|evil|bloodlust|glitch))?$/;
+const TORD={SSR:0,SR:1,R:2,C:3};
+const trTok=()=>{try{return sessionStorage.getItem("gacha-dctoken")||""}catch(e){return ""}};
+const trMe=()=>DCU&&DCU.id?String(DCU.id):"";
+const trUser=()=>DCU?String(DCU.username).toLowerCase():"";
+const trItems=o=>{const r={};if(o&&typeof o==="object")for(const k in o)if(TKEY.test(k)&&Number.isInteger(o[k])&&o[k]>0)r[k]=o[k];return r};
+const trN=o=>Object.values(o).reduce((a,b)=>a+b,0);
+function trMsg(t){const e=$("trMsg");if(e)e.textContent=t||""}
+async function trApi(method,path,body){
+ const h={},t=trTok();
+ if(t)h.Authorization="Bearer "+t;
+ if(body)h["Content-Type"]="application/json";
+ const r=await fetch(CARD_API.replace(/\/+$/,"")+path,{method,headers:h,body:body?JSON.stringify(body):undefined});
+ let j=null;try{j=await r.json()}catch(e){}
+ if(!r.ok){const e=new Error((j&&j.error)||("Something went wrong ("+r.status+")."));e.status=r.status;throw e}
+ return j||{};
+}
+function trNames(items){return Object.keys(trItems(items)).map(k=>{const p=k.split(":"),c=CARDS.find(x=>x.id===p[0]);return (c?unesc(c.name):"Unknown card")+(p[1]?" ("+VNAME[p[1]]+")":"")+(items[k]>1?" ×"+items[k]:"")}).join(", ")}
+
+// Apply trades the server says happened (each one only once).
+function trApply(ds){
+ S.tradeDone=S.tradeDone||[];let n=0;
+ for(const d of ds||[]){
+  if(!d||typeof d.id!=="string"||S.tradeDone.includes(d.id))continue;
+  const now=Date.now(),rm=trItems(d.remove),ad=trItems(d.add);
+  for(const k in rm){const m=S.owned[k]||0;if(m>rm[k])S.owned[k]=m-rm[k];else delete S.owned[k]}
+  for(const k in ad){if(!S.owned[k])(S.got=S.got||{})[k]=now;S.owned[k]=(S.owned[k]||0)+ad[k];(S.last=S.last||{})[k]=now}
+  S.tradeDone.push(d.id);n++;
+ }
+ if(S.tradeDone.length>300)S.tradeDone=S.tradeDone.slice(-300);
+ if(n){save();render();if(TR.sub!=="new")trRender()}
+ return n;
+}
+// write=false: only receive finished trades (cheap). write=true: also save my collection so others can trade with me.
+async function trSync(write){
+ if(!DCU||!trTok())return;
+ const me=await trApi("GET","/me");
+ if(!busy)trApply(me.deltas);
+ if(!write)return;
+ const sig=JSON.stringify(S.owned)+"|"+(S.tradeDone||[]).length;
+ if(sig===TR.sig)return;
+ const r=await trApi("POST","/inv",{owned:S.owned,ack:S.tradeDone||[]});
+ TR.sig=sig;
+ if(!busy)trApply(r.deltas);
+}
+async function trLoad(){
+ try{
+  const r=await trApi("GET","/offers");
+  const list=(Array.isArray(r.offers)?r.offers:[]).filter(o=>o&&typeof o.id==="string"&&/^[A-Za-z0-9]{1,40}$/.test(o.id)&&o.from&&typeof o.from.id==="string").map(o=>({id:o.id,from:o.from,to:typeof o.to==="string"&&/^[a-z0-9_.]{2,32}$/.test(o.to)?o.to:null,give:trItems(o.give),want:trItems(o.want),t:+o.t||0})).filter(o=>Object.keys(o.give).length&&Object.keys(o.want).length);
+  const j=JSON.stringify(list),changed=j!==TR.j;
+  TR.j=j;TR.offers=list;TR.err="";
+  if(changed||!TR.loaded){TR.loaded=true;if(TR.sub!=="new")trRender()}
+ }catch(e){TR.err="Couldn't load offers. Check your connection.";if(TR.sub!=="new")trRender()}
+ trBadge();
+}
+function trBadge(){
+ const u=trUser(),me=trMe(),n=u?TR.offers.filter(o=>o.to===u&&o.from.id!==me).length:0;
+ $("tTrade").textContent=n?"Trade ("+n+")":"Trade";
+}
+
+function trTile(k,n,o={}){
+ const p=k.split(":"),c=CARDS.find(x=>x.id===p[0]),v=p[1]||"normal",tg=o.tag||"div";
+ const col=v!=="normal"?VCOL[v]:(c?COLORS[c.rarity]:"var(--muted)");
+ const sub=v!=="normal"?VNAME[v]:(c?NAMES[c.rarity]:"");
+ return `<${tg} class="tile${o.short?" short":""}" style="--c:${col}"${o.attrs||""}>${c&&c.img?`<img src="${c.img}" alt="">`:'<span class="noimg"></span>'}<span class="tt"><b>${c?c.name:"Unknown card"}</b><small>${sub}</small></span>${n>1?`<span class="tn">×${n}</span>`:""}</${tg}>`;
+}
+function trOfferHTML(o,mode){
+ const me=trMe(),mine=mode==="mine";
+ const short=k=>(S.owned[k]||0)<o.want[k];
+ const can=!!me&&Object.keys(o.want).every(k=>!short(k));
+ const av=/^https:\/\/cdn\.discordapp\.com\/avatars\//.test(o.from.avatar||"")?`<img src="${esc(o.from.avatar)}" alt="">`:"";
+ const meta=mine?(o.to?"Private offer to <b>@"+esc(o.to)+"</b>":"Open to anyone"):`${av}<b>${esc(String(o.from.name||"player"))}</b>${o.to?'<em class="priv">for you</em>':""}`;
+ const left=Object.keys(o.give).map(k=>trTile(k,o.give[k])).join("");
+ const right=Object.keys(o.want).map(k=>trTile(k,o.want[k],{short:!mine&&!!me&&short(k)})).join("");
+ let act="";
+ if(mine)act=`<button data-act="cancel" data-id="${o.id}">Cancel offer</button>`;
+ else if(me)act=`<button class="main" data-act="accept" data-id="${o.id}"${can&&!TR.working?"":" disabled"}>${TR.armed===o.id?"Confirm trade":can?"Accept trade":"Missing cards"}</button>`;
+ return `<div class="offer"><div class="meta">${meta}<span>· ${agoTxt(o.t)}</span></div><div><div class="lab">${mine?"You give":"You get"}</div><div class="tiles">${left}</div></div><div class="swap" aria-hidden="true">⇄</div><div><div class="lab">${mine?"You get":"You give"}</div><div class="tiles">${right}</div></div>${act?`<div class="act">${act}</div>`:""}</div>`;
+}
+function trRender(){
+ const body=$("trBody");if(!body)return;
+ const me=trMe();
+ document.querySelectorAll("#trSub button").forEach(b=>b.classList.toggle("on",b.dataset.sub===TR.sub));
+ $("trSign").classList.toggle("hide",!!DCU);
+ if(TR.sub!=="browse"&&!me){body.dataset.view="";body.innerHTML='<div class="small">Sign in with Discord to make or manage offers.</div>';return}
+ if(TR.sub==="new"){if(body.dataset.view!=="new"){trNewShell();body.dataset.view="new"}trNewLists();return}
+ body.dataset.view=TR.sub;
+ if(TR.sub==="mine"){
+  const l=TR.offers.filter(o=>o.from.id===me).sort((a,b)=>b.t-a.t);
+  body.innerHTML=l.length?l.map(o=>trOfferHTML(o,"mine")).join(""):'<div class="small">You have no open offers. Use “Make an offer” to post one.</div>';
+  return;
+ }
+ const u=trUser();
+ let l=TR.offers.filter(o=>o.from.id!==me&&(!o.to||o.to===u));
+ if(TR.only)l=l.filter(o=>Object.keys(o.want).every(k=>(S.owned[k]||0)>=o.want[k]));
+ l.sort((a,b)=>((u&&b.to===u)-(u&&a.to===u))||b.t-a.t);
+ const empty=TR.err||(!TR.loaded?"Loading offers…":TR.only?"No offers you can accept right now.":"No open offers right now. Post one from “Make an offer”.");
+ body.innerHTML=(me?'<label class="trchk"><input type="checkbox" id="trOnly"'+(TR.only?" checked":"")+'> Only offers I can accept</label>':"")+(l.length?(me?'<div class="small" style="margin-bottom:10px">Dashed cards are ones you don’t have enough of.</div>':"")+l.map(o=>trOfferHTML(o,"browse")).join(""):'<div class="small">'+esc(empty)+'</div>');
+}
+
+function trNewShell(){
+ $("trBody").innerHTML=`<div class="crform"><div class="trcols">
+  <div><div class="ptitle">You give</div><div class="tiles" id="trSelG"></div><label for="trQG">Pick from your cards</label><input type="text" id="trQG" placeholder="Search your cards" autocomplete="off"><div class="pick" id="trPickG"></div></div>
+  <div><div class="ptitle">You want</div><div class="tiles" id="trSelW"></div><label for="trQW">Find a card</label><div class="trrow"><input type="text" id="trQW" placeholder="Search all cards" autocomplete="off"><select id="trVW" aria-label="Variant">${["normal",...VARS.map(a=>a[0])].map(v=>`<option value="${v}">${v==="normal"?"Normal":VNAME[v]}</option>`).join("")}</select></div><div class="pick" id="trPickW"></div></div>
+ </div>
+ <label for="trTo">Send to one player (optional)</label><input type="text" id="trTo" maxlength="40" placeholder="Discord username, or leave empty to offer it to anyone" autocomplete="off">
+ <div class="btns"><button class="main" data-act="post" id="trPost">Post offer</button></div></div>`;
+ $("trQG").value=TR.qg;$("trQW").value=TR.qw;$("trVW").value=TR.vw;
+}
+function trPick(k,act,left){
+ const p=k.split(":"),c=CARDS.find(x=>x.id===p[0]),v=p[1]||"normal";
+ const col=v!=="normal"?VCOL[v]:COLORS[c.rarity],sub=v!=="normal"?VNAME[v]:NAMES[c.rarity];
+ return `<button type="button" class="pk" style="--c:${col}" data-act="${act}" data-k="${k}">${c.img?`<img src="${c.img}" alt="">`:'<span class="noimg"></span>'}<span>${c.name}</span><small>${sub}${left!=null?" · ×"+left:""}</small></button>`;
+}
+function trNewLists(){
+ const g=TR.give,w=TR.want,qg=TR.qg.trim().toLowerCase(),qw=TR.qw.trim().toLowerCase(),CAP=60;
+ const sel=(m,act)=>Object.keys(m).map(k=>trTile(k,m[k],{tag:"button",attrs:` type="button" data-act="${act}" data-k="${k}" title="Click to remove one"`})).join("")||'<span class="small">Nothing picked yet.</span>';
+ $("trSelG").innerHTML=sel(g,"ungive");$("trSelW").innerHTML=sel(w,"unwant");
+ const mine=Object.keys(S.owned).filter(k=>TKEY.test(k)&&(S.owned[k]||0)-(g[k]||0)>0).map(k=>({k,c:CARDS.find(x=>x.id===k.split(":")[0])})).filter(x=>x.c&&(!qg||(unesc(x.c.name)).toLowerCase().includes(qg))).sort((a,b)=>TORD[a.c.rarity]-TORD[b.c.rarity]||a.c.name.localeCompare(b.c.name)||a.k.localeCompare(b.k));
+ $("trPickG").innerHTML=mine.length?mine.slice(0,CAP).map(x=>trPick(x.k,"give",S.owned[x.k]-(g[x.k]||0))).join("")+(mine.length>CAP?'<div class="small" style="grid-column:1/-1">Showing the first '+CAP+'. Search to narrow it down.</div>':""):'<div class="small" style="grid-column:1/-1">'+(Object.keys(S.owned).length?"No cards match.":"Open some packs first.")+'</div>';
+ const all=CARDS.filter(c=>!qw||unesc(c.name).toLowerCase().includes(qw)).sort((a,b)=>TORD[a.rarity]-TORD[b.rarity]||a.name.localeCompare(b.name));
+ $("trPickW").innerHTML=all.length?all.slice(0,CAP).map(c=>trPick(key(c.id,TR.vw),"want")).join("")+(all.length>CAP?'<div class="small" style="grid-column:1/-1">Showing the first '+CAP+'. Search to narrow it down.</div>':""):'<div class="small" style="grid-column:1/-1">No cards match.</div>';
+}
+function trAdd(side,k){
+ if(!TKEY.test(k))return;
+ const m=side==="give"?TR.give:TR.want,max=side==="give"?(S.owned[k]||0):10;
+ if(!m[k]&&Object.keys(m).length>=6){trMsg("You can pick up to 6 different cards per side.");return}
+ if(trN(m)>=30){trMsg("You can trade up to 30 cards per side.");return}
+ if((m[k]||0)>=max)return;
+ m[k]=(m[k]||0)+1;trMsg("");trNewLists();
+}
+function trDrop(side,k){
+ const m=side==="give"?TR.give:TR.want;
+ if(!m[k])return;
+ if(--m[k]<=0)delete m[k];
+ trMsg("");trNewLists();
+}
+function trFail(e){trMsg(e&&e.message?e.message:"Something went wrong.")}
+async function trPost(){
+ if(TR.working)return;
+ if(!Object.keys(TR.give).length||!Object.keys(TR.want).length){trMsg("Pick at least one card to give and one you want.");return}
+ const to=($("trTo").value||"").trim().replace(/^@/,"");
+ TR.working=true;trMsg("Posting…");
+ try{
+  await trSync(true);
+  await trApi("POST","/offers",{give:TR.give,want:TR.want,to:to||undefined});
+  TR.give={};TR.want={};TR.sub="mine";trMsg("Offer posted. You'll get the cards as soon as someone accepts.");
+ }catch(e){trFail(e)}
+ TR.working=false;
+ await trLoad();trRender();
+}
+async function trCancel(id){
+ if(TR.working)return;
+ TR.working=true;
+ try{await trApi("DELETE","/offers/"+encodeURIComponent(id));trMsg("Offer cancelled.")}catch(e){trFail(e)}
+ TR.working=false;
+ await trLoad();
+}
+async function trAccept(id){
+ if(TR.working)return;
+ if(TR.armed!==id){TR.armed=id;trMsg("Press Confirm trade to swap these cards.");trRender();setTimeout(()=>{if(TR.armed===id){TR.armed="";trMsg("");trRender()}},6000);return}
+ TR.armed="";TR.working=true;trMsg("Trading…");trRender();
+ let msg="";
+ try{
+  await trSync(true);
+  const r=await trApi("POST","/offers/"+encodeURIComponent(id)+"/accept");
+  msg="Trade complete! You got "+trNames(r.got)+".";
+  await trSync(true);
+ }catch(e){msg=e.message||"Something went wrong."}
+ TR.working=false;trMsg(msg);
+ await trLoad();trRender();
+}
+function trEnter(){
+ TR.armed="";trMsg("");trRender();
+ if(DCU)trSync(true).then(()=>{if(TR.sub!=="new")trRender()}).catch(trFail);
+ trLoad();
+}
+async function trPoll(force){
+ if(document.hidden)return;
+ TR.tick++;
+ const vis=!$("tab-trade").classList.contains("hide");
+ if(!force&&!vis&&TR.tick%4)return;
+ try{if(DCU)await trSync(false)}catch(e){}
+ await trLoad();
+}
+$("tab-trade").addEventListener("click",e=>{
+ const b=e.target.closest("[data-act],[data-sub]");
+ if(!b)return;
+ if(b.dataset.sub){TR.sub=b.dataset.sub;TR.armed="";trMsg("");trRender();return}
+ const a=b.dataset.act,k=b.dataset.k;
+ if(a==="give"||a==="want")trAdd(a,k);
+ else if(a==="ungive")trDrop("give",k);
+ else if(a==="unwant")trDrop("want",k);
+ else if(a==="accept")trAccept(b.dataset.id);
+ else if(a==="cancel")trCancel(b.dataset.id);
+ else if(a==="post")trPost();
+ else if(a==="signin")dcSignIn();
+});
+$("tab-trade").addEventListener("input",e=>{
+ if(e.target.id==="trQG"){TR.qg=e.target.value;trNewLists()}
+ else if(e.target.id==="trQW"){TR.qw=e.target.value;trNewLists()}
+});
+$("tab-trade").addEventListener("change",e=>{
+ if(e.target.id==="trVW"){TR.vw=e.target.value;trNewLists()}
+ else if(e.target.id==="trOnly"){TR.only=e.target.checked;trRender()}
+});
+{const _tt=tab;tab=function(n){_tt(n);const on=n===6;$("tab-trade").classList.toggle("hide",!on);$("tTrade").classList.toggle("on",on);if(on)trEnter()}}
+$("tTrade").onclick=()=>tab(6);
+{const _da=dcApply;dcApply=function(){_da();trBadge();trRender();if(DCU)trPoll(true)}}
+setInterval(trPoll,20000);
+trRender();
 
 render();
 </script>
