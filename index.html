@@ -1824,7 +1824,7 @@ if(hadTok)GATE.classList.add("wait"); // checking the saved login: show nothing 
 GATE.innerHTML='<button type="button" class="main" id="gateBtn">Sign in with Discord</button>';
 document.body.appendChild(GATE);
 $("gateBtn").onclick=()=>dcSignIn();
-function gateSync(){GATE.classList.remove("wait");GATE.classList.toggle("hide",!!DCU)}
+function gateSync(){const g=$("gate");if(!g)return;g.classList.remove("wait");g.classList.toggle("hide",!!DCU)}
 setTimeout(()=>{GATE.classList.remove("wait")},8000);
 
 render();
