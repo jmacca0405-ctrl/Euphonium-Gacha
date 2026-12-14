@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Euphonium Gacha (Admin)</title>
-<meta name="claude:search" content="A gacha card-pulling game. Open free card packs, one earned every minute (up to 25 stored, with an Open all button), with rarity tiers (Common, Rare, Super Rare, Legendary) and a pity counter, plus an animated pack opening and rare holo, rainbow, evil, bloodlust and ultra-rare glitch (corrupted label, tv static, shaking) variants of every card, then browse a collection book and a top 10 rarest list. Looks like a mobile gacha summon screen. Includes sound effects with a mute button.">
+<meta name="claude:search" content="A gacha card-pulling game. Open free card packs, one earned every minute (up to 25 stored, with an Open all button), with rarity tiers (Common, Rare, Super Rare, Legendary) and a pity counter, plus an animated pack opening and rare holo, rainbow, evil, bloodlust and ultra-rare glitch (corrupted label, tv static, shaking) variants of every card, then browse a collection book and a top 10 rarest list. Looks like a mobile gacha summon screen. Includes sound effects with a mute button. Cards made by admins are shared with every player.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#f6f4fb;--fg:#1d1a2b;--muted:#6b6784;--panel:#ffffff;--line:#ddd8ee;--accent:#6c4cf5;--accent-fg:#fff;
@@ -429,6 +429,7 @@ try{const raw=localStorage.getItem("gacha-save-v1");if(raw){const p=JSON.parse(r
 for(const id of (S.deleted||[])){const i=CARDS.findIndex(c=>c.id===id);if(i>=0)CARDS.splice(i,1)}
 for(const id in (S.edits||{})){const c=CARDS.find(x=>x.id===id);if(c)Object.assign(c,S.edits[id])}
 function save(){try{localStorage.setItem("gacha-save-v1",JSON.stringify(S))}catch(e){}}
+const SH=new Map();let DB=null;
 const $=id=>document.getElementById(id);
 
 function pickCard(rarity){
@@ -749,8 +750,8 @@ let crImg=null;
 $("crRar").innerHTML=Object.keys(NAMES).map(k=>`<option value="${k}">${NAMES[k]}</option>`).join("");
 function crMsg(t){$("crMsg").textContent=t}
 function crRender(){const nm=esc($("crName").value.trim()||"Card name"),fl=esc($("crFlav").value.trim());$("crPrev").innerHTML=cardHTML({id:"_prev",name:nm,rarity:$("crRar").value,img:crImg||"",emoji:"\u2754",flavor:fl},{v:"normal"})}
-function crList(){const l=S.custom||[];$("crList").innerHTML=l.length?l.map(c=>`<div>${cardHTML(c,{v:"normal",count:S.owned[c.id]||0})}<button class="crdel" data-id="${c.id}">Delete</button></div>`).join(""):'<div class="small">No created cards yet.</div>'}
-function crDelete(id){const i=CARDS.findIndex(c=>c.id===id);if(i>=0)CARDS.splice(i,1);S.custom=(S.custom||[]).filter(c=>c.id!==id);for(const m of [S.owned,S.got,S.last,S.gotPack]){if(m)for(const k of Object.keys(m))if(k===id||k.startsWith(id+":"))delete m[k]}save();render();crList();edFill()}
+function crList(){const l=[...(S.custom||[]),...SH.values()];$("crList").innerHTML=l.length?l.map(c=>`<div>${cardHTML(c,{v:"normal",count:S.owned[c.id]||0})}<button class="crdel" data-id="${c.id}">Delete</button></div>`).join(""):'<div class="small">No created cards yet.</div>'}
+function crDelete(id){if(SH.has(id)){SH.delete(id);if(DB)DB.doc("cards/"+id).delete().catch(()=>{})}const i=CARDS.findIndex(c=>c.id===id);if(i>=0)CARDS.splice(i,1);S.custom=(S.custom||[]).filter(c=>c.id!==id);for(const m of [S.owned,S.got,S.last,S.gotPack]){if(m)for(const k of Object.keys(m))if(k===id||k.startsWith(id+":"))delete m[k]}save();render();crList();edFill()}
 $("crFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{try{const W=280,H=350,cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d"),s=Math.max(W/im.width,H/im.height),w=im.width*s,h=im.height*s;x.fillStyle="#000";x.fillRect(0,0,W,H);x.drawImage(im,(W-w)/2,(H-h)/2,w,h);crImg=cv.toDataURL("image/jpeg",.85);crMsg("");crRender()}catch(err){crMsg("Couldn't process that image. Try a JPG or PNG.")}};im.onerror=()=>crMsg("That file couldn't be read as an image.");im.src=r.result};r.readAsDataURL(f)};
 ["crName","crFlav"].forEach(i=>$(i).oninput=crRender);$("crRar").onchange=crRender;
 $("crMake").onclick=()=>{
@@ -759,8 +760,11 @@ $("crMake").onclick=()=>{
  if(!nm){crMsg("Enter a name.");return}
  const c={id:"c_"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:esc(nm),rarity:$("crRar").value,img:crImg};
  if(fl)c.flavor=esc(fl);
+ if(DB){SH.set(c.id,c);CARDS.push(c);DB.doc("cards/"+c.id).set(c).catch(()=>{SH.delete(c.id);const i=CARDS.indexOf(c);if(i>=0)CARDS.splice(i,1);crMsg("Couldn't share that card. Make sure you're signed in with Discord as an admin.");render();crList();edFill()})}
+ else{
  (S.custom=S.custom||[]).push(c);CARDS.push(c);
  try{localStorage.setItem("gacha-save-v1",JSON.stringify(S))}catch(err){S.custom.pop();CARDS.pop();crMsg("Couldn't save: browser storage is full. Delete some created cards and try again.");return}
+ }
  crMsg("Created "+nm+" ("+NAMES[c.rarity]+"). It's now in the card pool and the collection.");
  crImg=null;$("crFile").value="";$("crName").value="";$("crFlav").value="";
  crRender();crList();render();edFill();
@@ -783,15 +787,58 @@ $("edFile").onchange=e=>{const f=e.target.files[0];if(!f)return;procImg(f,d=>{ed
 $("edSave").onclick=()=>{
  const id=$("edSel").value,c=CARDS.find(x=>x.id===id);if(!c)return;
  const nm=$("edName").value.trim();if(!nm){edNote("Enter a name.");return}
- const old={name:c.name,rarity:c.rarity,img:c.img},oldEdit=S.edits&&S.edits[id]?{...S.edits[id]}:undefined,custom=(S.custom||[]).some(x=>x.id===id);
+ const old={name:c.name,rarity:c.rarity,img:c.img},oldEdit=S.edits&&S.edits[id]?{...S.edits[id]}:undefined,custom=SH.has(id)||(S.custom||[]).some(x=>x.id===id);
  c.name=esc(nm);c.rarity=$("edRar").value;if(edImg)c.img=edImg;
+ if(SH.has(id)&&DB)DB.doc("cards/"+id).set(c).catch(()=>edNote("Couldn't share those changes."));
  if(!custom){S.edits=S.edits||{};const e=S.edits[id]||{};e.name=c.name;e.rarity=c.rarity;if(edImg)e.img=edImg;S.edits[id]=e}
  try{localStorage.setItem("gacha-save-v1",JSON.stringify(S))}catch(err){Object.assign(c,old);if(!custom){if(oldEdit)S.edits[id]=oldEdit;else delete S.edits[id]}edNote("Couldn't save: browser storage is full.");return}
  edNote("Saved changes to "+nm+".");edFill(id);crList();render();
 };
-function edDelete(id){const c=CARDS.find(x=>x.id===id);if(!c)return;if(CARDS.length<=1){edNote("Can't delete the last card in the game.");return}const custom=(S.custom||[]).some(x=>x.id===id),nm=unesc(c.name);if(!custom)(S.deleted=S.deleted||[]).push(id);if(S.edits)delete S.edits[id];crDelete(id);edNote("Deleted "+nm+".")}
+function edDelete(id){const c=CARDS.find(x=>x.id===id);if(!c)return;if(CARDS.length<=1){edNote("Can't delete the last card in the game.");return}const custom=SH.has(id)||(S.custom||[]).some(x=>x.id===id),nm=unesc(c.name);if(!custom)(S.deleted=S.deleted||[]).push(id);if(S.edits)delete S.edits[id];crDelete(id);edNote("Deleted "+nm+".")}
 $("edDel").onclick=e=>{const b=e.currentTarget;if(b.dataset.arm!=="1"){b.dataset.arm="1";b.textContent="TAP AGAIN TO DELETE";setTimeout(()=>{b.dataset.arm="";b.textContent="Delete card"},3000);return}b.dataset.arm="";b.textContent="Delete card";edDelete($("edSel").value)};
 edFill();
+
+// ===== shared cards (shown to all players) =====
+// Paste your Cloudflare Worker URL here (see worker.js), e.g. "https://gacha-cards.yourname.workers.dev"
+const CARD_API="https://gacha-cards.trovetaleteller.workers.dev/";
+(function(){
+ if(!CARD_API)return;
+ const base=CARD_API.replace(/\/+$/,"");
+ let lastW=0,lastJ="";
+ const tok=()=>{try{return sessionStorage.getItem("gacha-dctoken")||""}catch(e){return ""}};
+ async function call(method,path,body){
+  const h={};
+  if(method!=="GET"){h.Authorization="Bearer "+tok();lastW=Date.now()}
+  if(body)h["Content-Type"]="application/json";
+  const r=await fetch(base+path,{method,headers:h,body:body?JSON.stringify(body):undefined});
+  if(!r.ok)throw new Error(String(r.status));
+  return r.json();
+ }
+ DB={doc:p=>{const id=p.split("/")[1];return{
+  set:c=>call("POST","/cards",c).then(()=>{lastJ="";pull()}),
+  delete:()=>call("DELETE","/cards/"+encodeURIComponent(id)).then(()=>{lastJ="";pull()})
+ }}};
+ function apply(arr){
+  for(const id of SH.keys()){const i=CARDS.findIndex(c=>c.id===id);if(i>=0)CARDS.splice(i,1)}
+  SH.clear();
+  arr.forEach(x=>{
+   if(!x||typeof x.id!=="string"||typeof x.name!=="string"||typeof x.img!=="string"||!/^data:image\/[a-z+]+;base64,[A-Za-z0-9+\/=]+$/.test(x.img))return;
+   const c={id:x.id,name:esc(unesc(x.name)),rarity:NAMES[x.rarity]?x.rarity:"C",img:x.img};
+   if(typeof x.flavor==="string"&&x.flavor)c.flavor=esc(unesc(x.flavor));
+   SH.set(c.id,c);CARDS.push(c);
+  });
+  render();crList();edFill();
+ }
+ async function pull(){
+  if(Date.now()-lastW<5000||(typeof busy!=="undefined"&&busy))return;
+  try{
+   const arr=await call("GET","/cards"),j=JSON.stringify(arr);
+   if(j===lastJ)return;
+   lastJ=j;apply(arr);
+  }catch(e){}
+ }
+ pull();setInterval(pull,30000);
+})();
 
 // ===== debug menu =====
 $("dbgBtn").onclick=()=>{$("dbg").classList.toggle("hide");$("dbgBtn").classList.toggle("on")};
