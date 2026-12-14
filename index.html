@@ -381,11 +381,31 @@ button.tile{cursor:pointer}
   <div class="panel"><div class="ptitle">Rare pulls feed</div><div class="small">Legendary and rainbow / evil / bloodlust / glitch pulls from the simulator.</div><div class="pt-feed" id="ptFeed" style="margin-top:8px"></div></div>
  </div>
  <div class="panel">
+  <div class="ptitle">Test pack (simulation)</div>
+  <div class="small">Opens a pack with the full animation and the current tuning. Nothing is added to your collection, and your pity and packs don't change.</div>
+  <div class="small" style="margin-top:8px">Force variants (one card each)</div>
+  <div class="dbgrow">
+   <label class="dbgck" style="--c:#4fd8ff"><input type="checkbox" data-pfv="holo">HOLO</label>
+   <label class="dbgck" style="--c:#ff4fd8"><input type="checkbox" data-pfv="rainbow">RAINBOW</label>
+   <label class="dbgck" style="--c:#e01030"><input type="checkbox" data-pfv="evil">EVIL</label>
+   <label class="dbgck" style="--c:#c0143c"><input type="checkbox" data-pfv="bloodlust">BLOODLUST</label>
+   <label class="dbgck" style="--c:#8d929b"><input type="checkbox" data-pfv="glitch">GLITCH</label>
+  </div>
+  <div class="small">Force rarity (at least one card each)</div>
+  <div class="dbgrow">
+   <label class="dbgck" style="--c:var(--C)"><input type="checkbox" data-pfr="C">COMMON</label>
+   <label class="dbgck" style="--c:var(--R)"><input type="checkbox" data-pfr="R">RARE</label>
+   <label class="dbgck" style="--c:var(--SR)"><input type="checkbox" data-pfr="SR">SUPER RARE</label>
+   <label class="dbgck" style="--c:var(--SSR)"><input type="checkbox" data-pfr="SSR">LEGENDARY</label>
+  </div>
+  <div class="btns"><button class="main" id="ptSim">Open test pack</button></div>
+ </div>
+ <div class="panel">
   <div class="ptitle">Real game shortcuts</div>
   <div class="btns" style="margin-top:0">
-   <button id="ptG1">+1 pack</button><button id="ptG2">Fill packs</button><button id="ptG3">Skip timer</button><button class="main" id="ptG4">Open free test pack</button>
+   <button id="ptG1">+1 pack</button><button id="ptG2">Fill packs</button><button id="ptG3">Skip timer</button>
   </div>
-  <div class="small" style="margin-top:8px">These change your real save. The test pack runs the full opening animation with the current tuning and adds its cards to your collection.</div>
+  <div class="small" style="margin-top:8px">These change your real save.</div>
  </div>
 </div>
 
@@ -1083,7 +1103,18 @@ $("ptClr").onclick=()=>{ptNew();ptRender()};
 $("ptG1").onclick=()=>{S.packs=Math.min(MAXP,S.packs+1);save();packUI()};
 $("ptG2").onclick=()=>{S.packs=MAXP;save();packUI()};
 $("ptG3").onclick=()=>{S.packT-=PACKMS;save();packUI()};
-$("ptG4").onclick=()=>{if(busy)return;SFX.open();roll(5,false);tab(1)};
+function rollSim(){
+ if(busy)return;
+ const fv=[...document.querySelectorAll("#tab-pt [data-pfv]:checked")].map(x=>x.dataset.pfv),fr=[...document.querySelectorAll("#tab-pt [data-pfr]:checked")].map(x=>x.dataset.pfr);
+ const seen=new Set(Object.keys(S.owned)),res=[];
+ for(let i=0;i<5;i++){
+  const rar=fr[i]||rollRarity(false),card=pickCard(rar),v=fv[i]||rollVariant(),k=key(card.id,v);
+  res.push({card,isNew:!seen.has(k),v});seen.add(k);
+ }
+ res.sort((a,b)=>(isRare(a)-isRare(b))||chance(b)-chance(a));
+ SFX.open();openAnim(res);tab(1);
+}
+$("ptSim").onclick=rollSim;
 const _ptTab=tab;
 tab=function(n){_ptTab(n);$("tab-pt").classList.toggle("hide",n!==9);$("tPt").classList.toggle("on",n===9);if(n!==9)ptStop()};
 $("tPt").onclick=()=>tab(9);
@@ -1176,7 +1207,7 @@ function trApply(ds){
  if(S.tradeDone.length>300)S.tradeDone=S.tradeDone.slice(-300);
  if(got.length){
   save();render();if(TR.sub!=="new")trRender();
-  trToast(got.length===1?"Trade complete with "+String(got[0].with||"a player")+": you received "+trNames(trItems(got[0].add))+".":got.length+" trades completed. Check your collection.");
+  trToast(got.length===1&&got[0].admin?"An admin removed "+trNames(trItems(got[0].remove))+" from your collection.":got.length===1?"Trade complete with "+String(got[0].with||"a player")+": you received "+trNames(trItems(got[0].add))+".":got.length+" trades completed. Check your collection.");
  }
  return got.length;
 }
@@ -1256,7 +1287,7 @@ function trOfferHTML(o,mode){
  if(mine){
   act=`<button data-act="cancel" data-id="${o.id}">Cancel offer</button>`;
   if(!trHas(S.owned,o.give))act+='<span class="small">You no longer have all of these cards, so it can\'t be accepted.</span>';
- }else if(me)act=`<button class="main" data-act="accept" data-id="${o.id}"${can&&!TR.working?"":" disabled"}>${TR.armed===o.id?"Confirm trade":can?"Accept trade":"Missing cards"}</button>`;
+ }else if(me)act=`<button class="main" data-act="accept" data-id="${o.id}"${can&&!TR.working?"":" disabled"}>${TR.armed===o.id?"Confirm trade":can?"Accept trade":"Missing cards"}</button>`+(o.toId&&o.toId===trMe()?` <button data-act="decline" data-id="${o.id}">Decline</button>`:"");
  return `<div class="offer"><div class="meta">${meta}<span>· ${agoTxt(o.t)}</span></div><div><div class="lab">${mine?"You give":"You get"}</div><div class="tiles">${left}</div></div><div class="swap" aria-hidden="true">⇄</div><div><div class="lab">${mine?"You get":"You give"}</div><div class="tiles">${right}</div></div>${act?`<div class="act">${act}</div>`:""}</div>`;
 }
 function trRender(){
@@ -1392,13 +1423,13 @@ async function trPost(){
  TR.working=false;
  trRender();trBadge();trLoad();
 }
-async function trCancel(id){
+async function trCancel(id,declined){
  const o=TR.offers.find(x=>x.id===id);if(!o)return;
  TR.gone[id]=Date.now()+120000;delete TR.fresh[id];
  TR.offers=TR.offers.filter(x=>x.id!==id);
- trMsg("Offer cancelled.");trRender();trBadge();
+ trMsg(declined?"Offer declined.":"Offer cancelled.");trRender();trBadge();
  try{await trApi("DELETE","/offers/"+encodeURIComponent(id))}
- catch(e){delete TR.gone[id];TR.offers.push(o);trMsg("Couldn't cancel that offer: "+e.message);trRender();trBadge()}
+ catch(e){delete TR.gone[id];TR.offers.push(o);trMsg("Couldn't "+(declined?"decline":"cancel")+" that offer: "+e.message);trRender();trBadge()}
 }
 // Optimistic: the cards move in the page straight away, then the server confirms (or the move is undone).
 async function trAccept(id){
@@ -1462,6 +1493,7 @@ $("tab-trade").addEventListener("click",e=>{
  else if(a==="unwant")trDrop("want",k);
  else if(a==="accept")trAccept(b.dataset.id);
  else if(a==="cancel")trCancel(b.dataset.id);
+ else if(a==="decline")trCancel(b.dataset.id,true);
  else if(a==="post")trPost();
  else if(a==="signin")dcSignIn();
  else if(a==="refresh")trRefresh();
@@ -1680,6 +1712,24 @@ $("colWho").addEventListener("click",e=>{if(e.target.closest("[data-cw]")&&VIEW)
  VIEWGO=false;
  _tv(n);
  if(n===2||had){colWhoRender();if(n===2||(had&&!VIEW))renderCol()}
+}}
+{const _sa=showCM;showCM=function(id,v){
+ _sa(id,v);
+ if(!VIEW||!dcIsAdmin())return;
+ const k=key(id,v),n=VIEW.owned[k]||0,box=cm.querySelector(".cmbox>div:last-child");
+ if(!n||!box)return;
+ const d=document.createElement("div");
+ d.innerHTML=`<div class="small" style="margin-top:12px">Admin</div><button type="button" data-adm="1">Remove 1 copy</button> <button type="button" data-adm="all" style="color:#ff7a7a">Delete all ${n}</button> <span class="small" id="admMsg"></span>`;
+ box.appendChild(d);
+ d.onclick=async e=>{
+  const b=e.target.closest("[data-adm]");if(!b)return;const all=b.dataset.adm==="all";
+  if(!confirm((all?"Delete ALL "+n+" copies of this card":"Remove 1 copy of this card")+" from "+VIEW.name+"'s collection? This can't be undone."))return;
+  try{
+   const r=await trApi("POST","/admin/remove",{toId:VIEW.id,key:k,all});
+   if(r.left>0)VIEW.owned[k]=r.left;else delete VIEW.owned[k];
+   closeCM();renderCol();
+  }catch(err){$("admMsg").textContent=err.message||"Couldn't remove that."}
+ };
 }}
 async function prColl(){
  if(!DCU){PR.collErr="Sign in with Discord to view collections.";prRender();return}
